@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tomer's Buddy</title>
+<title>Tomer's Buddy Atlas</title>
 <meta name="claude:search" content="An interactive dive atlas for St. John in the U.S. Virgin Islands: a chart-style map with sixteen numbered dive sites ranked from best to least, each opening a full dive briefing with depths, current warnings, marine life, illustrations and a personal dive log. Works like a waterproof dive slate crossed with a nautical chart. Includes park mooring rules and a sea-conditions advisor.">
 <meta name="theme-color" content="#0b4f63">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tomer's Buddy">
+<meta name="apple-mobile-web-app-title" content="Buddy Atlas">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
@@ -70,7 +70,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
  <div class="wrap">
   <div class="top">
    <div>
-    <div class="brand"><span class="bn">Tomer's Buddy</span><details class="isl" id="isl"><summary><span class="hb" aria-hidden="true"></span>Islands · <b id="iname2">St. John</b></summary><nav id="inav" aria-label="Choose island"></nav></details></div>
+    <div class="brand"><span class="bn">Tomer's Buddy Atlas</span><details class="isl" id="isl"><summary><span class="hb" aria-hidden="true"></span>Islands · <b id="iname2">St. John</b></summary><nav id="inav" aria-label="Choose island"></nav></details></div>
     <h1><span id="iname">St. John</span> Dive Atlas</h1>
     <p id="iblurb"></p>
    </div>
@@ -337,7 +337,7 @@ function setIsland(id){
  LAND=I.land;CAYS=I.cays||[];S=I.sites;S.forEach((s,i)=>{s.rk=i+1;s.xy=P(s.lat,s.lon)});
  document.getElementById("iname").textContent=I.name;document.getElementById("iname2").textContent=I.name;
  document.getElementById("iblurb").textContent=I.blurb;document.getElementById("fall").textContent="All "+S.length;
- document.title="Tomer's Buddy · "+I.name;drawNav();if(typeof drawMap=="function"&&svg){drawMap();drawList()}
+ document.title="Tomer's Buddy Atlas · "+I.name;drawNav();if(typeof drawMap=="function"&&svg){drawMap();drawList()}
 }
 function drawNav(){let g="";document.getElementById("inav").innerHTML=ISLANDS.map(x=>{const h=x.group!=g?`<div class="rg2">${esc(x.group)}</div>`:"";g=x.group;return h+`<button data-isl="${x.id}" ${x.ready?"":"disabled"} aria-current="${x===I}"><span>${esc(x.name)}</span><small>${x.ready?x.sites.length+" sites":"Coming soon"}</small></button>`}).join("")}
 document.getElementById("inav").addEventListener("click",e=>{const b=e.target.closest("[data-isl]");if(!b||b.disabled)return;document.getElementById("isl").open=false;if(location.hash)history.replaceState(null,"",location.pathname+location.search);setIsland(b.dataset.isl)});

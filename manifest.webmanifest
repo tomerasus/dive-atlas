@@ -1,6 +1,6 @@
 {
-  "name": "Tomer's Buddy",
-  "short_name": "Tomer's Buddy",
+  "name": "Tomer's Buddy Atlas",
+  "short_name": "Buddy Atlas",
   "description": "Sixteen ranked dive sites around St. John, USVI, with current warnings, briefings and a dive log. Works offline.",
   "start_url": "./index.html",
   "scope": "./",
