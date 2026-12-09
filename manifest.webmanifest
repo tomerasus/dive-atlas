@@ -1,7 +1,7 @@
 {
   "name": "Tomer's Buddy Atlas",
   "short_name": "Buddy Atlas",
-  "description": "Sixteen ranked dive sites around St. John, USVI, with current warnings, briefings and a dive log. Works offline.",
+  "description": "Ranked dive sites for St. John, St. Croix, Bonaire, Curaçao, St. Martin and Guadeloupe, with current warnings, boat rules and a dive log. Works offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
