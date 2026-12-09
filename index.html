@@ -101,6 +101,8 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 .pick .pr{grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--calm);border:3px solid #fff;font:700 21px "Barlow Condensed",sans-serif}
 .pick small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd27a;font-weight:600}.pick b{font:700 22px/1.1 "Barlow Condensed",sans-serif}.pick em{grid-column:2;font-style:normal;font-size:14px;color:#c4e3e7}.pick .go{grid-row:1/span 3;grid-column:3;font-size:22px;opacity:.8}
 @media (min-width:900px){.pick{grid-template-columns:auto 1fr;padding:18px}.pick .go{display:none}.pick b{font-size:26px}}
+.lhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}.gpxall{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.gpxb{border:inherit;font:inherit;cursor:pointer}
 .mapbox{position:relative;border-radius:14px 14px 0 0;overflow:hidden;background:var(--water);box-shadow:0 -1px 0 rgba(255,255,255,.12)}
 .mapscroll{overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 #map{display:block;width:100%;height:auto;margin:0 auto;touch-action:pan-x pan-y}#map.far .lb{display:none}.zoom button:disabled{opacity:.45}
@@ -177,7 +179,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 </style>
 <section class="band sec" id="sites">
  <div class="wrap">
-  <h2 id="lhead">The sites, ranked</h2>
+  <div class="lhd"><h2 id="lhead">The sites, ranked</h2><button class="gpxall" data-gpx="island">⬇ All sites as GPX</button></div>
   <p>Ranked on reef health, topography and big-animal odds. Red and amber sites are listed in full so you know why we usually skip them — use “Calm only” to plan around current.</p>
   <div id="list"></div>
  </div>
@@ -1593,9 +1595,9 @@ function open(id){
  <h4>Hazards</h4><ul>${s.haz.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
  <h4>Mooring</h4><p>${esc(s.moor)}</p>
  <h4>Position</h4><div class="coord"><span class="num" style="font-size:18px">${dms(s.lat,"N","S")} · ${dms(s.lon,"E","W")}</span><button id="cp">Copy</button></div>
- <p class="meta" style="margin-bottom:4px">Show this position on:</p>
- <div class="coord"><a class="lnk" href="https://webapp.navionics.com/#boating@15&key=${pline(s.lat,s.lon)}">Navionics ↗</a><a class="lnk" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}">Google Maps ↗</a><a class="lnk" id="nfl" href="https://www.noforeignland.com/map">No Foreign Land ↗</a></div>
- <p class="meta" id="nflm">No Foreign Land can't open at a position from a link, so tapping it copies the coordinates for you to paste into its search.</p>
+ <p class="meta" style="margin-bottom:4px">Take this spot to your boat apps:</p>
+ <div class="coord"><button class="lnk gpxb" data-gpx="site">⬇ GPX waypoint</button><a class="lnk" href="${mapHref(s)}">📍 Open in map app</a><a class="lnk" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}">Google Maps ↗</a></div>
+ <p class="meta">GPX: open the file and your phone asks which app — pick Navionics (imports it as a marker), Garmin ActiveCaptain, Aqua Map and others. No Foreign Land only takes GPX tracks, not waypoints — use <b>Copy</b> above and paste into its search.${s.approx?" Position is approximate.":""}</p>
  <p class="meta">Approximate dive area for planning — confirm the mooring on your chartplotter.</p>
  <p class="coord"><a class="lnk" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(s.photo)}">Real photos ↗</a><a class="lnk" href="https://www.nps.gov/viis/planyourvisit/boating-information.htm">Park marine map ↗</a></p>
  <div class="log"><h4 style="margin-top:0">Our log</h4>
@@ -1645,6 +1647,20 @@ function nearMe(){
   e=>{wid!=null&&navigator.geolocation.clearWatch(wid);wid=null;if(SORT=="near"&&!ME){SORT="rank";updSort()}toast(e.code==1?"Location is blocked — allow it for this site in your browser settings, then tap ◎ again.":"Couldn't get a GPS fix — try again with a clear view of the sky.")},
   {enableHighAccuracy:true,maximumAge:30000,timeout:25000})}
 document.getElementById("zme").onclick=nearMe;
+/* GPX + map-app links */
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform=="MacIntel"&&navigator.maxTouchPoints>1);
+function mapHref(s){const n=encodeURIComponent(s.n);return isIOS?`https://maps.apple.com/?ll=${s.lat},${s.lon}&q=${n}`:`geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}(${n})`}
+const xe=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]));
+function gpx(title,arr){return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Tomer's Buddy Atlas" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${xe(title)}</name></metadata>\n`+arr.map(o=>{const s=o.s;return `<wpt lat="${s.lat.toFixed(5)}" lon="${s.lon.toFixed(5)}"><name>${xe((o.pre||"")+s.n)}</name><desc>${xe(`${s.type} · ${s.dmin}-${s.dmax} m · current: ${["none","light","moderate","STRONG"][s.cur]}${s.approx?" · approx. position":""}`)}</desc><sym>Diver Down Flag 1</sym><type>Dive site</type></wpt>`}).join("\n")+"\n</gpx>\n"}
+async function sendGpx(name,xml){const fn=name.replace(/[^A-Za-z0-9 _-]+/g,"").trim().replace(/\s+/g,"-")+".gpx";
+ const f=new File([xml],fn,{type:"application/gpx+xml"});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e.name=="AbortError")return}
+ const u=URL.createObjectURL(new Blob([xml],{type:"application/gpx+xml"})),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+ toast("⬇ "+fn+" saved — tap it in your downloads and choose Navionics (or another boat app).")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-gpx]");if(!b)return;const k=b.dataset.gpx;
+ if(k=="site"&&cur)sendGpx(cur.n,gpx(cur.n,[{s:cur}]));
+ else if(k=="island")sendGpx(I.name+" dive sites",gpx(I.name+" dive sites",S.map(s=>({s,pre:s.rk+" "}))));
+ else if(k=="favs"){const r=ALL().filter(o=>isFav(o.s.id));if(r.length)sendGpx("Favourite dive sites",gpx("Favourite dive sites",r.map(o=>({s:o.s}))))}});
 document.getElementById("pick").onclick=e=>{const id=e.currentTarget.dataset.id;if(id)go(id)};
 const fb=document.getElementById("fbtn"),mo=document.getElementById("more");
 fb.onclick=()=>{const o=!mo.classList.contains("on");mo.classList.toggle("on",o);fb.setAttribute("aria-expanded",o)};
@@ -1660,7 +1676,7 @@ function runQ(){const t=norm(qi.value.trim());if(!t){qr.hidden=true;return}
  const W=t.split(/\s+/);const r=ALL().map(o=>{const s=o.s,name=norm(s.n),rest=norm([o.i.name,s.type,s.zone,s.terr,(s.life||[]).map(k=>NAMES[k]||k).join(" "),s.d].join(" "));let sc=0;for(const w of W){if(name.includes(w))sc+=name.startsWith(w)?6:4;else if(rest.includes(w))sc+=1;else return null}return[o,sc-o.k*.01]}).filter(Boolean).sort((a,b)=>b[1]-a[1]).slice(0,40);
  qr.innerHTML=r.length?`<p>${r.length==40?"Top 40":r.length} match${r.length==1?"":"es"}</p>`+r.map(x=>qrow(x[0])).join(""):`<p>No sites match “${esc(qi.value)}”.</p>`;qr.hidden=false}
 qi.addEventListener("input",runQ);qi.addEventListener("focus",()=>{if(qi.value.trim())runQ()});
-document.getElementById("favall").onclick=()=>{const r=ALL().filter(o=>isFav(o.s.id));qr.innerHTML=r.length?`<p>Your favourites · ${r.length}</p>`+r.map(qrow).join(""):`<p>No favourites yet. Open any site and tap ☆ Add to favourites.</p>`;qr.hidden=false};
+document.getElementById("favall").onclick=()=>{const r=ALL().filter(o=>isFav(o.s.id));qr.innerHTML=r.length?`<p>Your favourites · ${r.length} · <button data-gpx="favs" style="display:inline;width:auto;min-height:0;padding:2px 8px;font-size:14px;font-weight:600;color:#0b4f63;text-decoration:underline">⬇ GPX</button></p>`+r.map(qrow).join(""):`<p>No favourites yet. Open any site and tap ☆ Add to favourites.</p>`;qr.hidden=false};
 qr.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;qr.hidden=true;go(b.dataset.go)});
 document.addEventListener("click",e=>{if(!qr.hidden&&!e.target.closest(".srch"))qr.hidden=true});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&!qr.hidden){qr.hidden=true;qi.blur()}});
