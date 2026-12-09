@@ -1165,6 +1165,7 @@ const sheet=document.getElementById("sheet"),det=document.getElementById("det"),
 function go(id){location.hash="site-"+id}
 
 /* ---------- site close-up chart & depth gauge ---------- */
+function pline(la,lo){return [la,lo].map(v=>{let n=Math.round(v*1e5);n=n<0?~(n<<1):n<<1;let o="";while(n>=32){o+=String.fromCharCode((32|(n&31))+63);n>>=5}return o+String.fromCharCode(n+63)}).join("")}
 function closeup(s){
  const u=1852/111320*SC,w=Math.max(u*3,60),h=w*.66,[cx,cy]=s.base,x0=cx-w/2,y0=cy-h/2,k=w/100;
  const land=LAND.map(d=>`<path d="${d}"/>`).join("")+CAYS.map(c=>{const q=P(c[1],c[2]);return `<ellipse cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" rx="${c[3]}" ry="${c[4]}" transform="rotate(${c[5]} ${q[0].toFixed(1)} ${q[1].toFixed(1)})"/>`}).join("");
@@ -1216,6 +1217,9 @@ function open(id){
  <h4>Hazards</h4><ul>${s.haz.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
  <h4>Mooring</h4><p>${esc(s.moor)}</p>
  <h4>Position</h4><div class="coord"><span class="num" style="font-size:18px">${dms(s.lat,"N","S")} · ${dms(s.lon,"E","W")}</span><button id="cp">Copy</button></div>
+ <p class="meta" style="margin-bottom:4px">Show this position on:</p>
+ <div class="coord"><a class="lnk" href="https://webapp.navionics.com/#boating@15&key=${pline(s.lat,s.lon)}">Navionics ↗</a><a class="lnk" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}">Google Maps ↗</a><a class="lnk" id="nfl" href="https://www.noforeignland.com/map">No Foreign Land ↗</a></div>
+ <p class="meta" id="nflm">No Foreign Land can't open at a position from a link, so tapping it copies the coordinates for you to paste into its search.</p>
  <p class="meta">Approximate dive area for planning — confirm the mooring on your chartplotter.</p>
  <p class="coord"><a class="lnk" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(s.photo)}">Real photos ↗</a><a class="lnk" href="https://www.nps.gov/viis/planyourvisit/boating-information.htm">Park marine map ↗</a></p>
  <div class="log"><h4 style="margin-top:0">Our log</h4>
@@ -1230,6 +1234,7 @@ function open(id){
 function close(){if(!sheet.classList.contains("on"))return;sheet.classList.remove("on");sheet.setAttribute("aria-hidden","true");document.body.style.overflow="";cur=null;drawList();if(last&&last.focus)last.focus()}
 det.addEventListener("click",e=>{
  if(!cur)return;const L=LOG[cur.id]=LOG[cur.id]||{};
+ if(e.target.id=="nfl"){const t=cur.lat.toFixed(5)+", "+cur.lon.toFixed(5);try{navigator.clipboard.writeText(t).then(()=>{document.getElementById("nflm").textContent="Coordinates "+t+" copied — paste them into No Foreign Land's search."},()=>{})}catch(x){}}
  if(e.target.id=="cp"){const t=cur.lat.toFixed(5)+", "+cur.lon.toFixed(5);navigator.clipboard.writeText(t).then(()=>e.target.textContent="Copied ✓",()=>e.target.textContent=t)}
  const st=e.target.closest("[data-s]");if(st){L.stars=+st.dataset.s;save();det.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",+b.dataset.s<=L.stars))}
 });
