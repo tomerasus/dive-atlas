@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>St. John Dive Atlas</title>
+<meta name="claude:search" content="An interactive dive atlas for St. John in the U.S. Virgin Islands: a chart-style map with sixteen numbered dive sites ranked from best to least, each opening a full dive briefing with depths, current warnings, marine life, illustrations and a personal dive log. Works like a waterproof dive slate crossed with a nautical chart. Includes park mooring rules and a sea-conditions advisor.">
+<meta name="theme-color" content="#0b4f63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dive Atlas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,500;1,8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: adventurous but exact — a captain's dive briefing for two.
+   IDEA: a nautical chart crossed with a waterproof dive slate.
+   PICTURE: the chart of St. John itself, with numbered buoy-markers coloured by current.
+   COLOUR and TYPE: deep reef teal, chart sand, coral accent; Barlow / Barlow Condensed, Source Serif italic for water names.
+   LAYOUT: chart band first, controls on it, ranked slate list below, briefing opens as a sheet. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#071a21);--ink:light-dark(#0b2730,#e4f2f4);--mute:light-dark(#4c6670,#9fbac1);--deep:#0b4f63;--deep2:#083c4c;--coral:#ff5a3c;--calm:#0fa39a;--amber:#e89a00;--red:#d7263d;--card:light-dark(#f2f8f8,#0d2730);--line:light-dark(#d5e6e8,#1d3f49);--water:light-dark(#bfe6ec,#0c3542);--water2:light-dark(#8fcfdc,#0a2c38);--shoal:light-dark(#e4f7f3,#15505f);--land:light-dark(#e9dfbf,#2f3b2c);--landk:light-dark(#b9a774,#58694f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.num{font-family:"Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding-top:max(clamp(24px,4vw,56px),env(safe-area-inset-top));background:linear-gradient(180deg,var(--deep) 0%,var(--deep2) 100%);color:#eaf7f8;padding-bottom:0}
+.hero h1{font-size:clamp(36px,6vw,56px);font-weight:700;letter-spacing:.01em}
+.hero p{max-width:62ch;margin:.6em 0 0;color:#c4e3e7;font-size:17px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.isl{margin-bottom:14px;position:relative;z-index:5}
+.isl summary{list-style:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px 6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.3);cursor:pointer;font-weight:500}
+.isl summary::-webkit-details-marker{display:none}.isl summary::after{content:"▾";margin-left:2px;transition:transform .2s}.isl[open] summary::after{transform:rotate(180deg)}
+.hb{width:16px;height:2px;background:#fff;box-shadow:0 -5px #fff,0 5px #fff}
+.isl nav{position:absolute;top:52px;left:0;width:min(330px,90vw);background:#fff;color:#0b2730;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:8px;display:grid;gap:2px}
+.isl nav .rg2{font:600 13px Barlow,sans-serif;color:#5b7780;padding:8px 10px 2px}
+.isl nav button{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;min-height:48px;padding:6px 10px;border:0;border-radius:10px;background:none;font-size:16px}
+.isl nav button:hover:not(:disabled){background:#e6f3f4}.isl nav button[aria-current=true]{background:#0b4f63;color:#fff}
+.isl nav button:disabled{color:#8aa0a6;cursor:default}.isl nav small{font-size:13px;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:#d6eef1}
+.legend span{display:inline-flex;align-items:center;gap:6px}.dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff;display:inline-block}
+.ctr{display:flex;flex-wrap:wrap;gap:10px 22px;margin:22px 0 14px;align-items:center}
+.grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grp b{font-weight:600;font-size:14px;color:#a9d3d9;margin-right:4px}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#eaf7f8;font-size:15px}
+.chip[aria-pressed=true]{background:#eaf7f8;color:var(--deep2);border-color:#eaf7f8;font-weight:600}
+.mapbox{position:relative;border-radius:14px 14px 0 0;overflow:hidden;background:var(--water);box-shadow:0 -1px 0 rgba(255,255,255,.12)}
+.mapscroll{overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+#map{display:block;width:100%;height:auto;touch-action:pan-x pan-y}#map.far .lb{display:none}.zoom button:disabled{opacity:.45}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:10px;border:0;background:rgba(255,255,255,.92);color:#0b2730;font-size:22px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.mk{cursor:pointer}.mk circle.b{transition:transform .2s;transform-box:fill-box;transform-origin:center}.mk:hover circle.b,.mk:focus circle.b{transform:scale(1.18)}
+.mk:focus{outline:none}.mk.dim{opacity:.22}.mk .lb{font:600 15px "Barlow Condensed",sans-serif;paint-order:stroke;stroke:var(--water);stroke-width:4px;fill:var(--ink)}
+.wn{font:italic 600 15px "Source Serif 4",serif;fill:light-dark(#4a8696,#6fa8b6)}.ln{font:700 15px "Barlow Condensed",sans-serif;letter-spacing:.18em;fill:light-dark(#7a6a3e,#a8b894)}
+.hint{font-size:13px;color:var(--mute);padding:8px max(5vw,16px) 0;max-width:1240px;margin:0 auto}
+
+</style>
+<header class="band hero">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <details class="isl" id="isl"><summary><span class="hb" aria-hidden="true"></span>Islands · <b id="iname2">St. John</b></summary><nav id="inav" aria-label="Choose island"></nav></details>
+    <h1><span id="iname">St. John</span> Dive Atlas</h1>
+    <p id="iblurb"></p>
+   </div>
+   <div class="legend" aria-label="Map legend">
+    <span><i class="dot" style="background:var(--calm)"></i>Calm / light current</span>
+    <span><i class="dot" style="background:var(--amber)"></i>Current possible</span>
+    <span><i class="dot" style="background:var(--red)"></i>Strong current</span>
+   </div>
+  </div>
+  <div class="ctr">
+   <div class="grp" role="group" aria-label="Filter sites"><b>Show</b>
+    <button class="chip" data-f="all" aria-pressed="true" id="fall">All</button>
+    <button class="chip" data-f="calm" aria-pressed="false">Calm only</button>
+    <button class="chip" data-f="cur" aria-pressed="false">Current sites</button>
+   </div>
+   <div class="grp" role="group" aria-label="Today's sea conditions"><b>Sea today</b>
+    <button class="chip" data-c="none" aria-pressed="true">Settled</button>
+    <button class="chip" data-c="N" aria-pressed="false">North swell</button>
+    <button class="chip" data-c="E" aria-pressed="false">Strong east trades</button>
+    <button class="chip" data-c="S" aria-pressed="false">South-east swell</button>
+   </div>
+  </div>
+  <div class="mapbox">
+   <div class="mapscroll" id="ms"><svg id="map" viewBox="0 0 1000 466" role="img" aria-label="Chart of St. John with numbered dive sites"></svg></div>
+   <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf" aria-label="Show whole map" title="Whole map" style="font-size:18px">⤢</button></div>
+  </div>
+ </div>
+</header>
+<p class="hint">Chart drawn from open coastline data and simplified — small cays are approximate. Not for navigation; site pins mark the general dive area, not the exact mooring. Use + / − to zoom, ⤢ for the whole map; drag to pan when zoomed in. Names hide when zoomed far out — tap a number.</p>
+
+<style>
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:14px;margin-top:18px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;align-items:start;transition:transform .15s}
+.card:hover{transform:translateY(-2px)}.card.dim{opacity:.4}
+.rk{grid-row:span 3;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 22px "Barlow Condensed",sans-serif;border:3px solid #fff;box-shadow:0 1px 0 var(--line)}
+.card h3{font-size:22px}.meta{font-size:14px;color:var(--mute)}
+.dbar{position:relative;height:8px;border-radius:4px;background:light-dark(#dbeaec,#16343d);margin-top:6px}.dbar i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#5fc6d3,#0b4f63)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tag{font-size:13px;padding:2px 9px;border-radius:999px;background:light-dark(#e2eff1,#143640);white-space:nowrap}
+.tag.w{background:light-dark(#fde5e8,#4a1720);color:light-dark(#a3122a,#ffb3be)}.tag.a{background:light-dark(#fff1d6,#433210);color:light-dark(#8a5a00,#ffd27a)}.tag.ok{background:light-dark(#dcf5f1,#0f3d38);color:light-dark(#0b6d66,#7fe0d6)}
+.sec h2{font-size:clamp(30px,4vw,42px)}.sec>.wrap>p{color:var(--mute);max-width:66ch}
+</style>
+<section class="band sec" id="sites">
+ <div class="wrap">
+  <h2 id="lhead">The sites, ranked</h2>
+  <p>Ranked on reef health, topography and big-animal odds. Red and amber sites are listed in full so you know why we usually skip them — use “Calm only” to plan around current.</p>
+  <div class="list" id="list"></div>
+ </div>
+</section>
+
+<style>
+.rules{background:var(--deep2);color:#e4f2f4}.rules h2{color:#fff}.rules p{color:#bcdde2}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:20px}
+.rg>div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:16px}
+.rg h3{font-size:22px;margin-bottom:8px;color:#fff}.rg ul{margin:0;padding-left:18px}.rg li{margin:4px 0}
+.buoys{display:flex;flex-direction:column;gap:10px}.buoys div{display:flex;gap:12px;align-items:center}.buoys svg{flex:none}
+.rules a{color:#9fe3ea}
+</style>
+<section class="band rules" id="rules">
+ <div class="wrap">
+  <h2>Before you splash: park rules for your own boat</h2>
+  <p>Most of these sites sit in Virgin Islands National Park or the Coral Reef National Monument. Rules below are from the park's marine visitor pages; check the current Superintendent's Compendium before the season.</p>
+  <div class="rg">
+   <div><h3>Mooring colours</h3><div class="buoys" id="buoys"></div></div>
+   <div><h3>Anchoring</h3><ul>
+    <li>No anchoring in park or Monument waters except the two designated anchorages (offshore Francis Bay and Lind Point), and only in sand.</li>
+    <li>Never drop an anchor at a dive site — pick up the orange/blue dive buoy or live-boat with one of you aboard.</li>
+    <li>No anchor while on a mooring, and don't tie off from stern cleats.</li>
+    <li>Leave the moorings when tropical-storm warnings are forecast.</li></ul></div>
+   <div><h3>Boat handling</h3><ul>
+    <li>5 mph and no wake in mooring fields and within 500 ft of one.</li>
+    <li>No boats or dinghies inside buoyed swim areas; stay outside Johnson's Reef markers.</li>
+    <li>Fly the diver-down / Alpha flag the whole time either of you is in the water.</li>
+    <li>No fishing from park moorings, no spearfishing, no collecting — coral, shells or artifacts.</li></ul></div>
+   <div><h3>Emergency card</h3><ul>
+    <li><b>911</b> — VI emergency services.</li>
+    <li><b>VHF 16</b> — Coast Guard / vessel distress.</li>
+    <li><b>DAN emergency line:</b> <span class="num">+1 919 684 9111</span> — they coordinate chamber access.</li>
+    <li>Leave a float plan ashore; carry an SMB and a whistle each.</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.src{font-size:14px;color:var(--mute)}.src a{color:inherit}.src ul{columns:2 280px;padding-left:18px}
+</style>
+<footer class="band src">
+ <div class="wrap">
+  <p><b>Sources.</b> Site depths, currents and features are from the park service, PADI, the USVI tourism board and diver reports; sites marked “approx.” have thinner published data. Illustrations are drawn for this atlas — each briefing links to real photos online. Conditions change daily: check wind, swell and tide before every dive.</p>
+  <ul>
+   <li><a href="https://www.nps.gov/submerged/Parks/VIIS.html">NPS — Diving in Virgin Islands NP</a></li>
+   <li><a href="https://www.nps.gov/viis/planyourvisit/virgin-islands-marine-visitor-use-information.htm">NPS — Marine visitor use information</a></li>
+   <li><a href="https://www.nps.gov/viis/planyourvisit/boating-information.htm">NPS — Boating information & marine map</a></li>
+   <li><a href="https://www.nps.gov/viis/learn/management/compendium.htm">NPS — Superintendent's Compendium</a></li>
+   <li><a href="https://www.visitusvi.com/st-john/st-john-scuba-diving/">USVI Tourism — St. John scuba diving</a></li>
+   <li><a href="https://www.padi.com/articles/top-10-dives-us-virgin-islands">PADI — Top 10 dives in the USVI</a></li>
+   <li><a href="https://www.padi.com/dive-site/united-states-virgin-islands/carval-rock/">PADI — Carval Rock</a></li>
+   <li><a href="https://www.divebuddy.com/divesite/2582/st-john/">DiveBuddy — St. John sites</a></li>
+   <li><a href="https://divebuddy.com/divesite/6415/cow-calf-rocks-st-thomas-virgin-islands">DiveBuddy — Cow & Calf</a></li>
+   <li><a href="https://en.wikipedia.org/wiki/Leduck_Island">Wikipedia — Leduck Island</a></li>
+  </ul>
+ </div>
+</footer>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(3,20,26,.55)}
+.sheet.on{display:block}
+.pane{position:absolute;inset:0;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+@media(min-width:900px){.pane{left:auto;width:min(640px,100%);box-shadow:-20px 0 40px rgba(0,0,0,.25)}}
+.pic{position:relative;background:var(--deep2)}.pic svg{display:block;width:100%;height:auto}
+.cap{position:absolute;left:12px;bottom:10px;font-size:12px;color:#d9f0f2;background:rgba(0,0,0,.35);padding:2px 8px;border-radius:6px}
+.bar{position:sticky;top:0;padding-top:max(10px,env(safe-area-inset-top))!important;z-index:2;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar button{min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.body{padding:18px clamp(16px,4vw,28px) 40px}
+.body h2{font-size:clamp(32px,6vw,46px)}.sub{color:var(--mute);margin:.3em 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:18px 0}
+.stats div{background:var(--card);padding:10px 12px}.stats b{display:block;font:600 13px Barlow,sans-serif;color:var(--mute)}.stats span{font:600 20px "Barlow Condensed",sans-serif}
+.warn{border-radius:12px;padding:14px 16px;margin:16px 0;border-left:6px solid}
+.warn.r{background:light-dark(#fde8eb,#3b1119);border-color:var(--red)}.warn.a{background:light-dark(#fff3dc,#3a2c0c);border-color:var(--amber)}.warn.g{background:light-dark(#dff6f2,#0e3833);border-color:var(--calm)}
+.warn h3{font-size:22px;margin-bottom:4px}
+.body h4{font:700 20px "Barlow Condensed",sans-serif;margin:22px 0 6px}
+.life{display:flex;flex-wrap:wrap;gap:8px}.life span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.life svg{width:38px;height:22px;flex:none}
+.coord{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.coord button,.lnk{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.log{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:22px}
+.log label{display:flex;gap:10px;align-items:center;min-height:44px}.log input[type=checkbox]{width:22px;height:22px}
+.stars button{border:0;background:none;font-size:28px;min-width:44px;min-height:44px;color:light-dark(#c9d6d8,#2e4b54)}.stars button.on{color:var(--coral)}
+.log textarea{width:100%;min-height:80px;font:16px Barlow,sans-serif;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--bg);color:var(--ink)}
+.today{font-weight:600}
+</style>
+<div class="sheet" id="sheet" aria-hidden="true">
+ <div class="pane" role="dialog" aria-modal="true" aria-labelledby="dt" id="pane">
+  <div class="bar"><button id="bk" aria-label="Close briefing">✕ Close</button><span><button id="pv" aria-label="Previous site">‹ Prev</button> <button id="nx" aria-label="Next site">Next ›</button></span></div>
+  <div class="pic" id="pic"></div>
+  <div class="body" id="det"></div>
+ </div>
+</div>
+
+<script>
+{
+const SJ_LAND=["M35.0 185.3C46.8 189.1 85.1 185.6 91.9 189.1C98.7 192.7 70.7 198.2 75.7 206.8C80.7 215.3 109.8 235.4 122.1 240.2C134.4 245.1 145.9 233.9 149.5 235.9C153.1 237.8 140.1 244.4 143.7 251.7C147.3 259.1 173.2 270.2 171.0 279.9C168.9 289.5 122.5 307.2 130.7 309.6C138.9 312.0 204.5 294.7 220.0 294.0C235.6 293.3 230.7 302.7 223.8 305.5C216.9 308.3 181.0 304.8 178.6 310.8C176.1 316.8 210.1 337.9 209.2 341.7C208.2 345.5 179.8 330.4 172.9 333.5C165.9 336.7 175.5 362.2 167.7 360.7C160.0 359.3 140.1 327.8 126.2 324.8C112.3 321.7 92.4 344.0 84.1 342.6C75.8 341.2 83.5 316.9 76.3 316.5C69.2 316.1 51.7 337.0 41.3 340.2C30.9 343.4 13.5 331.3 14.1 335.8C14.7 340.4 39.1 358.0 44.9 367.6C50.7 377.2 51.7 388.0 48.8 393.6C45.9 399.3 32.1 403.9 27.6 401.5C23.0 399.2 30.0 387.7 21.6 379.4C13.2 371.1 -4.2 354.3 -22.6 351.7C-41.0 349.2 -76.6 365.1 -88.9 364.2C-101.1 363.4 -83.9 353.3 -96.1 346.6C-108.2 339.9 -151.9 331.8 -161.7 324.1C-171.6 316.4 -152.7 308.4 -155.0 300.4C-157.2 292.3 -176.6 283.0 -175.1 275.8C-173.7 268.6 -145.7 264.6 -146.4 257.3C-147.2 250.0 -166.4 235.3 -179.7 232.1C-193.1 228.9 -216.4 233.5 -226.6 238.2C-236.7 242.9 -230.3 257.2 -240.4 260.3C-250.6 263.5 -276.6 252.3 -287.4 257.2C-298.2 262.2 -299.0 288.5 -305.1 290.1C-311.3 291.7 -319.5 264.6 -324.3 266.8C-329.0 269.0 -331.3 305.3 -333.7 303.1C-336.1 301.0 -334.3 262.0 -338.6 254.0C-343.0 245.9 -354.6 250.1 -359.9 254.6C-365.2 259.2 -366.7 281.4 -370.5 281.3C-374.2 281.1 -374.1 258.4 -382.3 253.8C-390.6 249.1 -420.0 256.0 -420.1 253.3C-420.2 250.7 -379.9 249.0 -383.1 238.0C-386.3 227.1 -425.0 196.9 -439.3 187.5C-453.6 178.1 -452.5 175.6 -468.9 181.5C-485.4 187.5 -523.7 218.6 -538.0 223.1C-552.2 227.6 -543.5 207.5 -554.3 208.4C-565.2 209.2 -583.8 233.5 -602.9 228.1C-621.9 222.6 -663.1 184.4 -668.6 175.4C-674.2 166.5 -642.6 179.8 -636.3 174.3C-630.0 168.8 -636.0 149.1 -630.9 142.5C-625.8 135.8 -624.6 136.3 -605.8 134.4C-587.0 132.5 -532.9 135.7 -518.2 131.0C-503.5 126.4 -525.7 105.4 -517.5 106.5C-509.4 107.6 -479.7 141.2 -469.1 137.8C-458.6 134.4 -485.0 91.8 -454.5 85.9C-424.0 80.0 -313.7 105.7 -286.0 102.5C-258.3 99.3 -297.0 63.1 -288.2 66.8C-279.4 70.4 -251.5 110.9 -233.4 124.4C-215.3 137.9 -192.2 149.3 -179.5 147.9C-166.8 146.4 -147.2 133.6 -157.2 115.5C-167.2 97.3 -245.9 38.1 -239.6 38.9C-233.2 39.7 -145.7 106.8 -119.1 120.2C-92.5 133.6 -94.1 114.7 -80.1 119.3C-66.2 124.0 -41.5 145.7 -35.5 148.2C-29.5 150.7 -45.4 137.3 -44.2 134.5C-42.9 131.8 -32.4 126.0 -28.1 131.6C-23.9 137.1 -27.0 162.0 -18.8 167.8C-10.6 173.6 12.0 163.5 21.0 166.4C30.0 169.3 23.2 181.5 35.0 185.3Z", "M426.3 172.4C428.6 173.7 420.7 187.6 424.3 193.2C428.0 198.8 442.9 209.2 448.3 206.0C453.6 202.7 432.9 181.0 456.6 173.7C480.2 166.3 566.1 171.4 590.0 161.9C614.0 152.5 604.7 127.8 600.5 116.9C596.2 106.0 563.1 101.6 564.5 96.7C565.8 91.7 595.3 86.9 608.4 87.3C621.5 87.8 641.2 94.0 642.9 99.3C644.6 104.6 617.8 114.1 618.5 119.1C619.3 124.0 634.0 126.8 647.4 128.9C660.8 131.1 690.0 135.5 698.9 132.1C707.8 128.6 694.4 111.8 700.9 108.4C707.4 105.0 726.9 106.1 737.8 111.5C748.7 117.0 751.4 136.7 766.1 141.0C780.7 145.3 807.2 127.7 825.7 137.3C844.1 147.0 861.4 189.5 877.0 198.9C892.7 208.3 912.6 191.6 919.5 193.8C926.3 196.0 913.4 209.4 918.1 212.2C922.8 215.0 941.4 207.3 947.5 210.7C953.6 214.0 955.6 228.0 954.6 232.2C953.5 236.4 942.1 231.4 941.2 235.9C940.4 240.5 951.2 258.1 949.5 259.5C947.8 260.9 937.7 241.1 930.9 244.3C924.0 247.4 917.0 274.3 908.4 278.4C899.7 282.4 880.9 277.1 879.1 268.3C877.2 259.5 898.7 236.2 897.3 225.3C895.9 214.5 879.5 206.8 870.7 203.1C862.0 199.4 852.9 197.3 844.6 203.0C836.3 208.6 826.1 235.4 820.9 237.0C815.8 238.6 811.2 220.9 813.8 212.6C816.5 204.4 836.4 189.7 836.9 187.3C837.5 185.0 819.1 203.1 817.2 198.6C815.3 194.1 830.1 162.6 825.6 160.2C821.2 157.7 796.5 183.5 790.5 184.0C784.5 184.5 792.7 165.7 789.4 163.4C786.1 161.0 774.8 163.8 770.8 169.8C766.7 175.8 763.7 192.4 765.1 199.2C766.5 206.0 779.1 205.3 779.1 210.6C779.1 215.9 771.3 232.5 765.3 231.1C759.3 229.6 750.8 205.9 743.1 202.1C735.4 198.2 720.4 199.6 719.3 208.1C718.1 216.5 725.0 241.1 736.3 252.6C747.7 264.0 776.9 266.4 787.3 276.7C797.7 287.1 800.5 305.1 798.9 314.5C797.2 324.0 779.3 319.2 777.6 333.5C775.9 347.8 789.3 385.8 788.8 400.3C788.3 414.8 779.1 425.4 774.8 420.5C770.5 415.6 769.5 376.8 762.9 370.9C756.3 365.0 743.6 387.2 735.1 385.1C726.6 383.1 718.9 359.9 712.1 358.6C705.3 357.3 696.6 382.1 694.2 377.2C691.8 372.3 700.4 334.6 697.7 328.9C694.9 323.2 681.7 344.3 677.5 343.2C673.3 342.1 677.0 321.2 672.4 322.2C667.8 323.3 664.5 352.7 650.1 349.5C635.7 346.2 604.0 304.5 586.1 302.8C568.2 301.1 555.8 338.0 542.7 339.4C529.7 340.8 513.7 307.0 507.7 311.3C501.7 315.5 508.2 362.6 506.6 364.9C504.9 367.1 502.5 332.2 497.6 324.6C492.7 317.0 485.7 317.0 477.3 319.5C468.9 321.9 452.9 331.7 447.2 339.1C441.5 346.6 446.2 365.4 443.1 364.3C439.9 363.2 435.7 335.1 428.3 332.4C421.0 329.7 400.7 350.8 398.9 348.1C397.2 345.3 420.2 320.1 417.8 315.9C415.4 311.6 391.4 325.7 384.7 322.5C378.0 319.2 376.6 301.8 377.7 296.3C378.8 290.8 393.4 289.7 391.1 289.5C388.7 289.2 368.0 297.5 363.7 294.9C359.5 292.4 361.1 278.9 365.6 274.2C370.1 269.6 390.7 271.6 390.8 267.1C390.9 262.7 362.1 254.5 366.3 247.4C370.4 240.4 408.2 235.1 415.6 224.8C423.0 214.5 408.9 194.2 410.7 185.5C412.5 176.7 424.1 171.1 426.3 172.4Z", "M-80.8 6.3C-86.7 11.0 -86.1 31.5 -95.7 20.6C-105.4 9.7 -139.8 -47.4 -138.5 -59.2C-137.1 -71.0 -100.6 -59.0 -87.5 -50.4C-74.4 -41.7 -61.2 -16.7 -60.1 -7.3C-59.0 2.2 -74.8 1.7 -80.8 6.3Z", "M81.1 149.4C63.4 145.2 39.9 144.1 36.6 140.3C33.2 136.5 47.5 125.8 61.2 126.6C75.0 127.4 107.1 144.4 119.0 144.8C130.9 145.3 125.7 127.8 132.6 129.4C139.5 131.0 158.9 148.4 160.6 154.4C162.2 160.5 155.8 166.4 142.5 165.6C129.3 164.8 98.8 153.6 81.1 149.4Z", "M240.4 377.1C237.7 382.1 254.4 385.2 249.5 387.7C244.6 390.2 214.0 394.4 210.8 392.1C207.6 389.9 228.2 381.8 230.3 374.2C232.5 366.5 220.9 352.4 223.9 346.2C226.9 339.9 244.8 334.9 248.3 336.5C251.7 338.1 241.5 352.3 244.4 355.8C247.3 359.3 266.5 354.0 265.8 357.6C265.2 361.1 243.1 372.0 240.4 377.1Z", "M268.9 425.8C266.0 430.3 244.9 426.2 239.8 423.0C234.7 419.9 235.3 411.3 238.3 406.8C241.3 402.3 252.5 392.8 257.6 396.0C262.7 399.2 271.9 421.3 268.9 425.8Z", "M327.0 143.5C318.8 142.5 297.5 138.8 304.9 136.0C312.3 133.3 363.1 125.9 371.4 127.0C379.6 128.1 361.8 139.7 354.4 142.4C347.0 145.2 335.3 144.6 327.0 143.5Z", "M964.9 -169.4C960.3 -176.4 939.5 -174.4 938.2 -185.1C936.9 -195.7 946.0 -228.7 957.0 -233.4C967.9 -238.2 995.0 -212.5 1003.9 -213.7C1012.8 -214.9 1013.6 -233.9 1010.5 -240.6C1007.3 -247.4 983.4 -252.5 984.9 -254.4C986.5 -256.3 1011.8 -248.0 1019.8 -252.0C1027.7 -256.1 1009.3 -278.2 1032.6 -278.5C1055.9 -278.8 1131.9 -253.2 1159.6 -253.9C1187.3 -254.6 1189.4 -283.5 1198.9 -282.7C1208.4 -281.9 1208.4 -256.3 1216.6 -249.3C1224.8 -242.3 1240.3 -237.6 1248.2 -240.7C1256.0 -243.8 1257.9 -265.3 1263.6 -268.0C1269.3 -270.6 1265.6 -250.9 1282.5 -256.9C1299.3 -262.8 1346.9 -297.5 1364.8 -303.7C1382.8 -310.0 1382.3 -307.7 1390.1 -294.4C1397.9 -281.0 1410.6 -239.1 1411.5 -223.4C1412.5 -207.8 1400.6 -204.6 1395.8 -200.3C1391.0 -195.9 1382.3 -196.1 1382.6 -197.4C1383.0 -198.7 1397.3 -205.0 1397.8 -208.1C1398.2 -211.2 1392.9 -217.1 1385.3 -216.3C1377.7 -215.4 1355.3 -212.4 1352.3 -202.9C1349.3 -193.4 1369.3 -172.2 1367.4 -159.2C1365.4 -146.1 1349.1 -128.2 1340.6 -124.6C1332.0 -121.1 1323.1 -139.8 1315.9 -137.9C1308.7 -136.0 1295.1 -116.0 1297.4 -113.2C1299.7 -110.3 1331.1 -124.2 1329.7 -120.8C1328.3 -117.5 1298.0 -94.9 1289.0 -93.1C1279.9 -91.3 1281.9 -110.6 1275.4 -109.9C1269.0 -109.2 1268.7 -80.0 1250.2 -89.0C1231.6 -98.0 1178.8 -154.0 1164.2 -164.1C1149.6 -174.3 1167.1 -151.0 1162.6 -149.9C1158.1 -148.8 1142.3 -158.5 1137.2 -157.5C1132.1 -156.6 1129.2 -147.3 1132.2 -144.1C1135.2 -140.9 1154.7 -142.1 1155.2 -138.4C1155.8 -134.8 1137.7 -128.3 1135.6 -122.0C1133.4 -115.8 1137.4 -105.5 1142.4 -101.1C1147.4 -96.7 1165.9 -102.3 1165.5 -95.7C1165.1 -89.0 1154.6 -66.6 1140.1 -61.1C1125.6 -55.7 1088.7 -60.0 1078.5 -63.1C1068.4 -66.2 1081.0 -76.8 1079.1 -79.7C1077.3 -82.6 1069.0 -90.2 1067.3 -80.5C1065.5 -70.7 1069.0 -27.4 1068.6 -21.3C1068.2 -15.2 1070.3 -46.6 1064.9 -43.6C1059.5 -40.6 1048.7 -9.8 1036.3 -3.4C1023.8 3.1 1006.0 -11.7 990.0 -4.8C974.1 2.2 954.4 30.5 940.8 38.4C927.1 46.2 919.0 47.5 908.1 42.3C897.2 37.1 894.8 9.7 875.3 7.3C855.8 4.8 818.1 26.6 791.1 27.6C764.1 28.6 715.3 19.0 713.3 13.2C711.4 7.4 766.7 0.8 779.5 -7.0C792.4 -14.8 775.2 -29.0 790.4 -33.5C805.6 -38.0 851.6 -27.5 870.8 -34.1C889.9 -40.7 897.8 -58.7 905.1 -73.0C912.4 -87.3 904.5 -108.1 914.6 -119.8C924.7 -131.4 957.1 -134.7 965.5 -143.0C973.9 -151.2 969.4 -162.4 964.9 -169.4Z", "M1167.3 358.7C1167.5 364.0 1178.6 372.1 1167.4 374.9C1156.3 377.7 1110.1 381.9 1100.4 375.5C1090.7 369.0 1103.9 339.8 1109.3 336.2C1114.7 332.6 1125.0 354.3 1132.9 353.8C1140.7 353.4 1158.6 341.6 1156.1 333.4C1153.7 325.1 1119.4 306.6 1118.3 304.3C1117.2 302.0 1138.1 316.9 1149.8 319.5C1161.5 322.1 1181.8 323.1 1188.6 320.0C1195.3 316.9 1179.7 302.6 1190.3 301.0C1200.9 299.5 1242.1 304.4 1252.3 310.7C1262.5 317.0 1258.8 337.1 1251.6 338.8C1244.3 340.5 1222.9 320.1 1208.7 320.9C1194.5 321.6 1173.4 337.2 1166.5 343.5C1159.6 349.8 1167.2 353.5 1167.3 358.7Z", "M1357.3 249.1C1359.4 270.1 1369.3 274.8 1364.8 278.2C1360.3 281.6 1334.4 276.0 1330.1 269.6C1325.8 263.2 1342.6 254.8 1339.2 239.7C1335.8 224.7 1323.6 188.8 1309.4 179.3C1295.3 169.9 1266.6 178.0 1254.1 182.9C1241.5 187.8 1249.6 209.6 1234.2 208.7C1218.7 207.8 1159.6 186.9 1161.5 177.4C1163.4 168.0 1229.2 153.6 1245.7 152.2C1262.1 150.9 1251.2 167.5 1260.0 169.5C1268.8 171.6 1294.8 171.3 1298.4 164.5C1302.1 157.8 1275.8 128.3 1282.0 128.9C1288.2 129.6 1324.2 164.6 1335.9 168.5C1347.6 172.4 1348.6 138.8 1352.1 152.2C1355.7 165.6 1355.2 228.1 1357.3 249.1Z", "M628.9 36.0C618.7 41.9 637.9 47.4 627.0 48.0C616.0 48.6 565.8 45.4 563.3 39.7C560.8 34.0 591.2 18.3 612.0 13.8C632.8 9.3 685.1 8.8 687.9 12.5C690.7 16.2 639.0 30.0 628.9 36.0Z", "M-79.0 -68.2C-81.8 -64.8 -96.8 -67.3 -101.8 -70.7C-106.8 -74.2 -111.7 -85.4 -108.9 -88.8C-106.0 -92.2 -89.6 -94.6 -84.6 -91.1C-79.7 -87.7 -76.1 -71.6 -79.0 -68.2Z", "M794.3 27.2C804.9 25.5 819.8 29.7 818.7 33.6C817.7 37.6 798.4 49.1 787.8 50.8C777.2 52.5 754.0 47.6 755.1 43.6C756.2 39.7 783.7 28.8 794.3 27.2Z"];
+let K,LON0,LAT1,SC,VH=466;
+const P=(la,lo)=>[(lo-LON0)*K*SC,(LAT1-la)*SC];
+const SJ_CAYS=[["Congo Cay",18.3668,-64.7995,15,5,-18],["Carval Rock",18.3690,-64.7958,3.5,3,0],["Grass Cay",18.3600,-64.8310,11,4.5,-12],["Mingo Cay",18.3592,-64.8205,8,4.5,-8],["Whistling Cay",18.3667,-64.7455,8,5,-10],["Waterlemon Cay",18.3683,-64.7247,3.5,3,0],["Steven Cay",18.3300,-64.8073,3,2.5,0],["Leduck Island",18.3164,-64.6884,8,5,-20],["Henley Cay",18.3515,-64.7925,4.5,3,-10]];
+const L=(a,b)=>({lat:a,lon:b});
+const SJ_SITES=[
+{id:"carval",n:"Carval Rock",lat:18.3692,lon:-64.7953,dmin:6,dmax:30,cur:3,sk:"Advanced",type:"Pinnacle & walls",terr:"pinnacle",exp:["N","E"],vis:"18–30 m",dinghy:"No — exposed, run the big boat",zone:"North cays, edge of the open Atlantic",moor:"Dive mooring on the sheltered south side when present. Never anchor.",
+ lab:[10,-14,"start"],
+ d:"A sheer volcanic rock standing alone east of Congo Cay, and the most dramatic dive around St. John. Walls drop to about 21 m on the outside and keep sloping past 30 m. Sea fans lean into the flow, and in spring and early summer huge schools of tarpon hunt the baitfish clouds. Because it sits right where the open ocean begins, this is your best shot at eagle rays, jacks and barracuda.",
+ plan:"Only at slack water on a flat day, with one of you or a third person minding the boat. Drop on the sheltered south side. The park's suggested pattern: swim through a cut to the outside, work up-current to the north-east tip, come back to the inside and let the current carry you home to the mooring. Turn early; the swim back is the hard part.",
+ warn:"Strong tidal currents wrap around the rock and race through “The Cut,” the shallow submerged passage. Divers have to kick hard against it, and a down-current or blow-off is possible on the outside. The park lists it for experienced open-water divers only. If the mooring line is streaming tight, skip it and go to Congo Cay's west side or Mingo.",
+ life:["tarpon","eagleRay","jacks","barracuda","fans"],haz:["Strong current & blow-off","Ocean swell on the north face","Boat traffic around the cays"],photo:"Carval Rock St John scuba"},
+{id:"eagle",n:"Eagle Shoal",lat:18.3075,lon:-64.6925,dmin:3,dmax:24,cur:2,sk:"Advanced",type:"Caves, arches & swim-throughs",terr:"cave",exp:["S","E"],vis:"18–30 m",dinghy:"No — remote and exposed",zone:"South-east tip, between Ram Head and Leduck Island",moor:"Hard to find without local knowledge — use GPS and a lookout. Never anchor on the shoal.",
+ lab:[16,22,"start"],
+ d:"A coral mound that rises from about 24 m to within a couple of feet of the surface, honeycombed with arches, tunnels and caves. The star is “The Cathedral,” a big open chamber with several entrances where sunlight pours through a skylight onto orange cup coral and sponges. Copper sweepers pack the caves, and because fishermen avoid snagging gear here the fish life is famously dense. Open on all sides, so sharks and the odd manta ray pass by.",
+ plan:"Wait for a day with no south-east swell. Most features sit at 9–12 m, so plan a long, slow multilevel dive around the mound, Cathedral first while your air is fresh. Keep a light on you for the swim-throughs.",
+ warn:"Prevailing south-east swells make this a tricky site: surge inside the caves can push you into the walls, and the exposed shoal can carry moderate current. Shallow breaking top — approach slowly by boat. Calm seas only.",
+ life:["sweepers","jacks","shark","ray","turtle"],haz:["Surge in caves","Shallow top breaks in swell","Remote — long run home"],photo:"Eagle Shoal St John cathedral dive"},
+{id:"congo",n:"Congo Cay",lat:18.3672,lon:-64.8005,dmin:6,dmax:27,cur:2,sk:"Intermediate",type:"Wall, ledges & sand channels",terr:"wall",exp:["N","E"],vis:"18–30 m",dinghy:"Calm days only — about 2 nm from Cruz Bay",zone:"North cays",moor:"Use dive moorings on the west/inside edge; never anchor.",
+ lab:[-14,-12,"end"],
+ d:"Uninhabited and wild, with some of the healthiest coral in the Virgin Islands. The dive often starts in a wide sand channel where big southern stingrays rest, then threads a backbone of rock spires to a coral-draped wall. Off the south-east tip of Congo Point the wall drops from the surface to about 11 m and coral continues to 25 m+, with plate corals and spotted eagle rays at the ocean edge.",
+ plan:"For a calm dive, stay on the inside western side, where reef sits at 6–11 m and the current is weaker. Only go round the east and south-east tip at slack water. Great second dive when Carval Rock is too rough.",
+ warn:"Tidal currents run along the cay, strongest off the eastern side and around Congo Point. The south-west side is usually gentler. Check the flow at the surface before both of you go down.",
+ life:["stingray","eagleRay","parrotfish","nurseShark","turtle"],haz:["Tidal current on east side","North swell in winter"],photo:"Congo Cay St John diving"},
+{id:"cow",n:"Cow & Calf Rocks",lat:18.3010,lon:-64.8440,dmin:3,dmax:15,cur:1,sk:"All levels",type:"Canyons & swim-throughs",terr:"tunnel",exp:["S"],vis:"20–30 m+",dinghy:"No — about 3.5 nm across Pillsbury Sound",zone:"Off St. Thomas' east end (also dived from St. John)",moor:"Commercial dive moorings are often in use — wait your turn or live-boat.",
+ lab:[-16,6,"end"],
+ d:"Two rocks breaking the surface, named because old whalers thought they were a whale and her calf. Below is a playground: chasms twisting in every direction, ledges, caves and swim-throughs, elkhorn and pillar coral in the shallows. Calf Rock is a separate dive with a long ledge for lobsters, crabs and nurse sharks. Max depth stays shallow — perfect for long bottom times together.",
+ plan:"Do Cow first for the swim-throughs, then Calf on the second tank. Pick a settled day; visibility here is often superb.",
+ warn:"Current is usually light but can be tricky at times, and swell from the south creates surge in the narrow channels. Easy to manage on calm days.",
+ life:["nurseShark","lobster","turtle","school","fans"],haz:["Surge in narrow cuts","Busy with dive boats"],photo:"Cow and Calf rocks St Thomas diving"},
+{id:"mingo",n:"Mingo Cay",lat:18.3585,lon:-64.8225,dmin:5,dmax:20,cur:1,sk:"All levels",type:"Reef slope & coral canyon",terr:"garden",exp:["N"],vis:"15–30 m",dinghy:"Yes on calm days — about 1.5 nm from Cruz Bay",zone:"Middle of the three western cays",moor:"Dive moorings around the cay; never anchor.",
+ lab:[0,28,"middle"],
+ d:"The middle of the three cays off Cruz Bay, with heavy, healthy reef cover from about 5 m down to 20 m, where coral gives way to sand. The western end has a coral canyon where squid and barracuda hang out, and the shallow “Mingo Pass” reef is very colourful and thick with small fish.",
+ plan:"Follow the slope out to the sand edge at 18–20 m, then work back up the canyon and finish your safety stop over the shallow pass. An easy, relaxed dive.",
+ warn:"Usually calm. A light flow can run through the pass between the cays — just swim into it at the start.",
+ life:["parrotfish","barracuda","squid","school","fans"],haz:["Light current in the pass","Winter north swell"],photo:"Mingo Cay St John snorkel dive"},
+{id:"grass",n:"Grass Cay",lat:18.35742,lon:-64.8326,dmin:5,dmax:21,cur:1,sk:"All levels",type:"Coral heads & sand mounds",terr:"garden",exp:["N"],vis:"15–30 m",dinghy:"Calm days — about 2 nm from Cruz Bay",zone:"Westernmost of the three cays",moor:"Several dive moorings around the cay.",
+ lab:[-14,22,"end"],
+ d:"Four sites in one cay: big coral heads, a sloping reef, and mounds scattered on a sand flat, from 5 m to about 21 m. Nurse sharks shelter under the ledges beside the sea-grass beds, and at dusk lobsters, crabs and octopus come out — one of the classic local night dives.",
+ plan:"Weave around the mounds on the sand, swim around the coral heads, then follow the slope back. Come back for a dusk dive with lights.",
+ warn:"Generally calm and sheltered. Avoid in heavy winter north swell.",
+ life:["nurseShark","octopus","lobster","stingray","turtle"],haz:["Winter north swell"],photo:"Grass Cay St John diving"},
+{id:"newfound",n:"Newfound Bay Wall",lat:18.3505,lon:-64.6720,dmin:5,dmax:18,cur:1,sk:"Intermediate",type:"Wall, caves & black coral",terr:"wall",exp:["N","E"],vis:"15–25 m",dinghy:"No — wind-exposed",zone:"North-east coast, east of Haulover Bay",moor:"Little-used; check for park moorings, otherwise live-boat.",
+ lab:[-6,-18,"end"],
+ d:"Quiet and seldom dived. From Haulover Bay a coral ridge with black coral trees runs east into Newfound Bay, where a wall drops from about 8 m to 18 m with caves and overhangs, and more black coral deeper down.",
+ plan:"Drop at the top of the wall, explore the overhangs at depth, then drift back up along the ridge. Bring a light for the overhangs.",
+ warn:"Little current, but the shore is wide open to the trade winds and gets choppy fast — getting back aboard can be the hardest part. Go on a light-wind morning.",
+ life:["blackCoral","lobster","turtle","school","fans"],haz:["Wind chop & hard boat exit","Remote from help"],photo:"Haulover Bay St John snorkeling"},
+{id:"tektite",n:"Tektite Reef",lat:18.3135,lon:-64.7233,dmin:3,dmax:18,cur:0,sk:"All levels",type:"Fringing reef & coral heads",terr:"shallow",exp:["S"],vis:"15–25 m",dinghy:"Yes — from the Great Lameshur moorings",zone:"Great Lameshur Bay, south shore",moor:"Park moorings in Great Lameshur; pay station at the VIERS dock.",
+ lab:[-16,-10,"end"],
+ d:"Named for the 1969 Tektite underwater habitat, where scientists lived on the seafloor in a joint project of the Navy, NASA and the Interior Department. The reef runs from shore to about 15 m, then breaks into isolated coral heads and sand with good relief and lots of reef fish. Protected and relaxed.",
+ plan:"Moor in the bay, dinghy to the point, and follow the reef edge out along the sand line. Pair with Yawzi Point on the next tank.",
+ warn:"Protected and calm in normal trade winds. A south-east swell can roll into the bay.",
+ life:["turtle","parrotfish","ray","school","brain"],haz:["South swell surge"],photo:"Tektite reef Lameshur Bay St John"},
+{id:"thatch",n:"Thatch Cay Tunnels",lat:18.3659,lon:-64.8620,dmin:3,dmax:14,cur:2,sk:"Intermediate",type:"Lava arches & tunnels",terr:"tunnel",exp:["N"],vis:"15–25 m",dinghy:"No — about 3.5 nm",zone:"North-west end of Thatch Cay (St. Thomas side)",moor:"Commercial dive moorings; often busy mornings.",
+ lab:[0,-18,"middle"],
+ d:"Black volcanic arches and tunnels — “Haunted House” and “Dog Leg” — lined with bright cup corals and sponges from the moment you drop in. Green morays, lobsters and crabs live in the cracks. Shallow and dramatic.",
+ plan:"Flat calm days only. Go through the tunnels one at a time with plenty of space, then finish over the shallow reef.",
+ warn:"The tunnels are only safe when the surface is flat — any north swell creates heavy surge that slams you through the passages. Currents also run around the cay ends (local shops run a “Thatch drift”). Skip it in winter swell season.",
+ life:["moray","lobster","squirrel","fans","school"],haz:["Heavy surge in tunnels","Current at the cay ends","Overhead environment"],photo:"Thatch Cay tunnels diving"},
+{id:"leduck",n:"Leduck Island",lat:18.3135,lon:-64.6853,dmin:5,dmax:18,cur:2,sk:"Intermediate",type:"Boulder reef",terr:"garden",exp:["E","S"],vis:"15–25 m",dinghy:"Calm days from Coral Bay",zone:"Entrance to Coral Bay, across the Sabbat Channel",moor:"Check for park moorings; never anchor on reef.",
+ lab:[14,4,"start"],approx:1,
+ d:"An 85-foot-high island in the park at the mouth of Coral Bay, half a mile off Sabbat Point. Boulder slopes and reef around its base see few divers. A handy alternative when Eagle Shoal is too rough to find.",
+ plan:"Dive the lee (west) side and stay close to the island. Combine with a scouting pass for Eagle Shoal on a calm day.",
+ warn:"Moderate current can run through the Sabbat Channel between the island and St. John, and the east side takes the trade-wind swell. Stay in the lee.",
+ life:["turtle","parrotfish","jacks","school"],haz:["Channel current","Trade-wind swell on east side"],photo:"Leduck Island St John"},
+{id:"waterlemon",n:"Waterlemon Cay",lat:18.3690,lon:-64.7240,dmin:3,dmax:14,cur:2,sk:"All levels",type:"Coral heads & pillar coral",terr:"shallow",exp:["N"],vis:"12–25 m",dinghy:"Yes — from the Leinster Bay moorings",zone:"Mouth of Leinster Bay, north shore",moor:"Leinster Bay mooring field; marked swim area around the cay is boat-free.",
+ lab:[0,-18,"middle"],
+ d:"A tiny cay at the mouth of Leinster Bay. The best scuba is on the north, ocean side, with isolated coral heads and stands of pillar coral; sea turtles, rays and starfish are regulars in the bay.",
+ plan:"Take a park mooring in Leinster Bay and dinghy to the edge of the swim area — no boats inside the buoys. Circle the cay keeping the cay on your shoulder.",
+ warn:"Currents sometimes sweep out to sea off the ocean side of the cay. Start up-current, watch your drift and don't round the outer point on a strong flow.",
+ life:["turtle","stingray","pillar","school"],haz:["Current sweeping seaward","Many snorkelers"],photo:"Waterlemon Cay snorkeling"},
+{id:"whistling",n:"Whistling Cay",lat:18.3655,lon:-64.7470,dmin:5,dmax:14,cur:2,sk:"Intermediate",type:"Rocky canyons",terr:"wall",exp:["N"],vis:"18–30 m",dinghy:"Yes on calm days — from Francis Bay",zone:"Off Mary Point, north shore",moor:"Francis Bay moorings nearby.",
+ lab:[0,-18,"middle"],approx:1,
+ d:"A cliff-sided cay just off Mary Point. Rocks and underwater canyons at the western tip, deep clear water close in, and tarpon that are rare at shallower spots.",
+ plan:"Dive the western tip and canyons; return through the passage on the sheltered side. Watch for passing boats on ascent.",
+ warn:"Water flows through the Fungi Passage and toward The Narrows, bringing fish but also current. Expect moderate flow; check before descending.",
+ life:["tarpon","jacks","school","fans"],haz:["Current toward The Narrows","Boat traffic"],photo:"Whistling Cay St John snorkel"},
+{id:"steven",n:"Steven Cay",lat:18.3290,lon:-64.8073,dmin:3,dmax:14,cur:1,sk:"All levels",type:"Fringing reef",terr:"shallow",exp:[],vis:"12–25 m",dinghy:"Yes — half a mile off Cruz Bay",zone:"Just west of Cruz Bay",moor:"Small cay — use a dive mooring; don't anchor.",
+ lab:[-14,4,"end"],approx:1,
+ d:"A low rocky cay half a mile off Cruz Bay with coral reef, pillar corals and nurse sharks, and a gentle drop-in where fish swirl around you as you sink. The easiest dinghy dive from town.",
+ plan:"Circle the cay; keep the reef on one shoulder out and the other back.",
+ warn:"Usually light flow, though Pillsbury Sound can push some current. Ferry and boat traffic is heavy — surface on your line under an SMB.",
+ life:["nurseShark","pillar","school","parrotfish"],haz:["Heavy ferry traffic","Light Pillsbury current"],photo:"Steven Cay St John snorkeling"},
+{id:"lovango",n:"Lovango Cay (south)",lat:18.3590,lon:-64.8060,dmin:3,dmax:15,cur:1,sk:"All levels",type:"Fringing reef",terr:"garden",exp:[],vis:"12–25 m",dinghy:"Yes on calm days",zone:"South shore of Lovango",moor:"Use dive moorings; private resort shoreline — stay off the beach.",
+ lab:[10,22,"start"],approx:1,
+ d:"The lee side of Lovango is a relaxed, shallow reef — a good checkout dive or a calm second tank between the bigger cay dives.",
+ plan:"Easy shallow profile along the reef edge; maximise bottom time.",
+ warn:"Sheltered from north swell; light current at most.",
+ life:["parrotfish","school","stingray"],haz:["Boat traffic"],photo:"Lovango Cay snorkeling"},
+{id:"cabritte",n:"Cabritte Horn Point",lat:18.3072,lon:-64.7158,dmin:5,dmax:18,cur:1,sk:"All levels",type:"Rocky point & sand flats",terr:"garden",exp:["S"],vis:"15–25 m",dinghy:"Yes — from Lameshur",zone:"South shore, Coral Reef National Monument",moor:"Yellow/blue moorings here are for permitted hardnose fishing — use orange/blue dive buoys.",
+ lab:[-16,24,"end"],approx:1,
+ d:"A quiet rocky headland in the Monument: rocky point, reef and adjacent sand flats with good fish diversity and frequent turtles. Very few other divers.",
+ plan:"Follow the point down to the sand edge and back.",
+ warn:"Usually calm; exposed to south-east swell.",
+ life:["turtle","parrotfish","stingray"],haz:["South-east swell"],photo:"Cabritte Horn Point St John"},
+{id:"saltpond",n:"Salt Pond Bay",lat:18.3075,lon:-64.7060,dmin:2,dmax:10,cur:0,sk:"All levels",type:"Shallow bay reef",terr:"shallow",exp:["S"],vis:"10–20 m",dinghy:"Yes",zone:"South shore, below Ram Head",moor:"Park moorings; no anchoring in south-shore bays. Pay station at Salt Pond Beach.",
+ lab:[0,30,"middle"],
+ d:"Very protected water with reef fringing both shores and coral patches in the middle. Too shallow for a real deep dive, but a lovely easy shallow tank or a gear check before heading to Eagle Shoal.",
+ plan:"Gear check and weighting dive; enter from the dinghy away from swimmers.",
+ warn:"Calm. Keep clear of the bottom when entering by boat.",
+ life:["turtle","stingray","school"],haz:["Swimmers in the bay"],photo:"Salt Pond Bay snorkeling St John"}
+];
+
+/* ===== ISLANDS =====
+   To add an island: give it ready:true plus view (lon0 = west edge, lat1 = north edge, span = degrees of longitude across, midLat),
+   land (SVG path strings in the 1000-wide chart), cays [name,lat,lon,rx,ry,rot], labels [class,x,y,text], ports [name,lat,lon],
+   blurb, and sites ranked best-first (same fields as St. John). Site ids must be unique across all islands. */
+const ISLANDS=[
+ {id:"stjohn",name:"St. John",group:"U.S. Virgin Islands",ready:true,view:{lon0:-64.885,lat1:18.392,span:0.235,midLat:18.34},
+  land:SJ_LAND,cays:SJ_CAYS,sites:SJ_SITES,ports:[["Cruz Bay",18.3316,-64.7960],["Coral Bay",18.3440,-64.7120]],
+  blurb:"Sixteen boat and dinghy dives around St. John and the cays of Pillsbury Sound, ranked from our best to least. Tap a numbered buoy for the full briefing.",
+  labels:[["ln",560,232,"ST. JOHN"],["ln",18,300,"ST. THOMAS"],["ln",790,24,"TORTOLA (BVI)"],["wn",232,236,"Pillsbury Sound"],["wn",440,440,"Caribbean Sea"],["wn",430,40,"Atlantic side"],["wn",700,58,"The Narrows"],["wn",842,282,"Coral Bay"],["wn",352,312,"Cruz Bay"]]},
+ {id:"stthomas",name:"St. Thomas",group:"U.S. Virgin Islands",ready:false},
+ {id:"stcroix",name:"St. Croix",group:"U.S. Virgin Islands",ready:false},
+ {id:"tortola",name:"Tortola & Norman Island",group:"British Virgin Islands · clear customs",ready:false},
+ {id:"virgingorda",name:"Virgin Gorda",group:"British Virgin Islands · clear customs",ready:false},
+ {id:"jvd",name:"Jost Van Dyke",group:"British Virgin Islands · clear customs",ready:false}
+];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let I=null,S=[],LAND=[],CAYS=[];
+function setIsland(id){
+ const n=ISLANDS.find(x=>x.id==id&&x.ready);if(!n||n===I)return;I=n;
+ const v=I.view;K=Math.cos(v.midLat*Math.PI/180);LON0=v.lon0;LAT1=v.lat1;SC=1000/(v.span*K);
+ LAND=I.land;CAYS=I.cays||[];S=I.sites;S.forEach((s,i)=>{s.rk=i+1;s.xy=P(s.lat,s.lon)});
+ document.getElementById("iname").textContent=I.name;document.getElementById("iname2").textContent=I.name;
+ document.getElementById("iblurb").textContent=I.blurb;document.getElementById("fall").textContent="All "+S.length;
+ document.title=I.name+" Dive Atlas";drawNav();if(typeof drawMap=="function"&&svg){drawMap();drawList()}
+}
+function drawNav(){let g="";document.getElementById("inav").innerHTML=ISLANDS.map(x=>{const h=x.group!=g?`<div class="rg2">${esc(x.group)}</div>`:"";g=x.group;return h+`<button data-isl="${x.id}" ${x.ready?"":"disabled"} aria-current="${x===I}"><span>${esc(x.name)}</span><small>${x.ready?x.sites.length+" sites":"Coming soon"}</small></button>`}).join("")}
+document.getElementById("inav").addEventListener("click",e=>{const b=e.target.closest("[data-isl]");if(!b||b.disabled)return;document.getElementById("isl").open=false;if(location.hash)history.replaceState(null,"",location.pathname+location.search);setIsland(b.dataset.isl)});
+addEventListener("click",e=>{const d=document.getElementById("isl");if(d.open&&!d.contains(e.target))d.open=false});
+const nm=(a,b)=>{const R=3440.1,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r,h=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const dms=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a),m=(a-d)*60;return d+"°"+m.toFixed(3)+"′ "+(v<0?n:p)};
+const col=c=>c>=3?"var(--red)":c==2?"var(--amber)":"var(--calm)";
+const curT=["None","Light","Moderate — current warning","Strong — current warning"];
+const ft=m=>Math.round(m*3.281);
+const esc0=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let F="all",C="none";
+const expo=s=>C!="none"&&s.exp.includes(C);
+const show=s=>F=="all"||(F=="calm"?s.cur<=1:s.cur>=2);
+
+/* ---------- creatures ---------- */
+const CR8={
+ tarpon:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-40 0C-20-13 20-12 34-3L50-14 46 0 50 14 34 3C20 12-20 13-40 0Z" fill="#cfd9df"/><path d="M-40 0C-20-6 20-6 34-2" stroke="#8fa3ae" stroke-width="2" fill="none"/><circle cx="-30" cy="-3" r="2.4" fill="#123"/></g>`,
+ eagleRay:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0-10C14-10 30-4 46 6 28 6 12 10 0 14-12 10-28 6-46 6-30-4-14-10 0-10Z" fill="#2b3f4f"/><path d="M0 14C2 34 6 54 10 70" stroke="#2b3f4f" stroke-width="1.6" fill="none"/>${[[-16,0],[16,0],[-8,5],[8,5],[0,-3],[-26,4],[26,4]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.7" fill="#e8f1f4"/>`).join("")}</g>`,
+ ray:(x,y,s)=>CR8.eagleRay(x,y,s),
+ stingray:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="26" ry="16" fill="#8b7a5c"/><path d="M24 0C40 2 52 6 62 10" stroke="#6d5f47" stroke-width="2.4" fill="none"/><circle cx="-8" cy="-5" r="1.8" fill="#2a2a22"/><circle cx="-8" cy="5" r="1.8" fill="#2a2a22"/></g>`,
+ turtle:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6-14C-16-28-30-28-34-22-22-20-14-14-10-8ZM-6 14C-16 26-28 28-32 22-20 18-14 14-10 8ZM16-10C22-18 28-20 30-16 26-12 22-8 18-6ZM16 10C22 16 28 18 30 14 26 10 22 8 18 6Z" fill="#6e8f4e"/><ellipse rx="22" ry="15" fill="#7a5a32"/><path d="M-12-9L0-12 12-9 14 0 12 9 0 12-12 9-14 0Z" fill="none" stroke="#c49a5a" stroke-width="1.6"/><ellipse cx="30" rx="9" ry="6.5" fill="#6e8f4e"/><circle cx="33" cy="-2" r="1.5" fill="#123"/></g>`,
+ nurseShark:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 0C-40-10 10-12 40-6 50-4 54 0 50 3 30 8-10 10-40 6L-62 14-56 2-68-8Z" fill="#9a7d58"/><path d="M-6-10L4-22 12-9ZM-30-6L-24-16-18-6ZM6 6L-2 18-10 8Z" fill="#8a6e4c"/><circle cx="40" cy="-2" r="1.8" fill="#222"/></g>`,
+ shark:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-60 0C-40-9 10-12 46-3 54 0 50 4 40 6 10 10-30 8-46 4L-66 16-58 0-68-14Z" fill="#6f8794"/><path d="M-4-10L8-30 16-8ZM4 6L-8 22-12 6Z" fill="#5d7581"/><path d="M-40 4C-10 8 20 8 44 4" stroke="#dfe8ec" stroke-width="3" fill="none"/></g>`,
+ barracuda:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-46 0C-30-6 30-6 48-1 52 0 48 3 30 4-30 6-46 0-46 0L-58-8-54 0-58 8Z" fill="#b9c7cf"/>${[-30,-18,-6,6,18].map(v=>`<path d="M${v}-4l4 3" stroke="#556" stroke-width="1.4"/>`).join("")}<circle cx="38" cy="-1" r="1.6" fill="#123"/></g>`,
+ jacks:(x,y,s)=>school(x,y,s,"#c9d4da",9,13),
+ school:(x,y,s)=>school(x,y,s,"#ffd54a",14,8),
+ sweepers:(x,y,s)=>school(x,y,s,"#e39a54",16,7),
+ squirrel:(x,y,s)=>school(x,y,s,"#e2553f",6,10),
+ parrotfish:(x,y,s)=>fish(x,y,s*1.6,"#38c6a8","#2a7fd4"),
+ squid:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-24 0C-10-8 14-7 22-2 26 0 22 2 14 4-10 8-24 0-24 0Z" fill="#d9c2b0" opacity=".85"/><path d="M-22-2L-40-6M-22 0L-42 0M-22 2L-40 6" stroke="#d9c2b0" stroke-width="1.6"/></g>`,
+ octopus:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-12-6C-12-24 12-24 12-6" fill="#b5553b"/>${[-10,-5,0,5,10].map((v,i)=>`<path d="M${v}-6C${v+(i-2)*6} 8 ${v+(i-2)*12} 14 ${v+(i-2)*16} 6" stroke="#b5553b" stroke-width="3.4" fill="none" stroke-linecap="round"/>`).join("")}<circle cx="-4" cy="-12" r="1.8" fill="#fff"/></g>`,
+ lobster:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-20 0C-10-6 10-6 20 0 10 6-10 6-20 0Z" fill="#c9783c"/><path d="M-20 0L-30-6-30 6Z" fill="#b86a30"/><path d="M18-2C34-14 48-18 60-20M18 2C34 14 48 18 60 20" stroke="#c9783c" stroke-width="1.4" fill="none"/></g>`,
+ moray:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-40 10C-30-6-10 12 6-2 14-8 24-8 30-4 32 0 26 2 22 0 12 4 0 18-16 16-28 14-34 18-40 10Z" fill="#4d8a3c"/><circle cx="24" cy="-4" r="1.6" fill="#111"/></g>`,
+ fans:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0C-26-10-30-44-2-50 26-48 22-12 0 0Z" fill="#a8447a" opacity=".9"/><path d="M0 0L-10-40M0 0L0-46M0 0L10-38M0 0L-18-26M0 0L16-24" stroke="#6e2a52" stroke-width="1.2"/></g>`,
+ blackCoral:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#2c2a22" stroke-width="2" fill="none"><path d="M0 0V-40M0-14L-14-30M0-22L12-36M-14-30L-20-40M12-36L18-46"/></g>`,
+ pillar:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${[-10,0,10,18].map((v,i)=>`<rect x="${v-4}" y="${-30-i%2*14}" width="8" height="${30+i%2*14}" rx="4" fill="#d9b98a"/>`).join("")}</g>`,
+ brain:(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-24 0A24 18 0 0 1 24 0Z" fill="#c8a96a"/><path d="M-16-4q4-6 8 0t8 0 8 0M-12-10q4-5 8 0t8 0" stroke="#9c7f45" fill="none" stroke-width="1.4"/></g>`
+};
+function fish(x,y,s,c,c2){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-10 0C-4-6 6-6 10 0 6 6-4 6-10 0ZM-10 0L-16-5-16 5Z" fill="${c}"/><path d="M-2-4C0 0 0 0-2 4" stroke="${c2||'#0003'}" fill="none"/></g>`}
+function school(x,y,s,c,n,sz){let o="",r=rng(x*7+y);for(let i=0;i<n;i++)o+=fish(x+(r()-.5)*sz*9*s,y+(r()-.5)*sz*4*s,s*sz/10,c);return o}
+function rng(a){a=Math.floor(a)>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NAMES={tarpon:"Tarpon",eagleRay:"Spotted eagle ray",ray:"Rays",stingray:"Southern stingray",turtle:"Sea turtle",nurseShark:"Nurse shark",shark:"Reef shark",barracuda:"Barracuda",jacks:"Horse-eye jacks",school:"Reef-fish schools",sweepers:"Copper sweepers",squirrel:"Squirrelfish",parrotfish:"Parrotfish",squid:"Reef squid",octopus:"Octopus (night)",lobster:"Spiny lobster",moray:"Green moray",fans:"Sea fans",blackCoral:"Black coral",pillar:"Pillar coral",brain:"Brain coral"};
+const icon=k=>`<svg viewBox="-60 -30 120 60" aria-hidden="true">${CR8[k](0,0,k=="fans"||k=="blackCoral"||k=="pillar"?.55:k=="school"||k=="jacks"||k=="sweepers"||k=="squirrel"?.7:.8).replace(/translate\(0 0\)/,"translate(0 "+(["fans","blackCoral","pillar"].includes(k)?26:["brain"].includes(k)?10:0)+")")}</svg>`;
+
+/* ---------- underwater scene ---------- */
+function scene(s){
+ const r=rng(s.rk*977),W=640,H=360,dp=Math.min(1,s.dmax/30);
+ const top=s.terr=="shallow"?"#5fd3dc":"#2fb0c4",bot=dp>.7?"#05344a":"#0a4f66";
+ let g=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of ${esc(s.n)}"><defs><linearGradient id="w${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient><linearGradient id="r${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="k${s.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5a60"/><stop offset="1" stop-color="#16262c"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#w${s.id})"/>`;
+ for(let i=0;i<5;i++){const x=60+i*130+r()*40;g+=`<path d="M${x} 0L${x+28} 0L${x-60+r()*30} ${H}L${x-120} ${H}Z" fill="url(#r${s.id})" opacity=".55"/>`}
+ g+=`<path d="M0 8Q80 0 160 8T320 8T480 8T640 8V0H0Z" fill="#fff" opacity=".35"/>`;
+ const sand=s.terr=="shallow"?"#e9dcb4":"#c9b98d";
+ g+=`<path d="M0 ${H-40}Q160 ${H-58} 320 ${H-42}T640 ${H-48}V${H}H0Z" fill="${sand}"/>`;
+ const rock="url(#k"+s.id+")";
+ if(s.terr=="pinnacle")g+=`<path d="M200 ${H}L250 120Q300 40 350 70L420 150 460 ${H}Z" fill="${rock}"/><path d="M250 120Q300 40 350 70" stroke="#79a0a6" stroke-width="3" fill="none"/>`;
+ if(s.terr=="wall")g+=`<path d="M0 30Q60 40 120 60L170 140 150 240 190 ${H}H0Z" fill="${rock}"/><path d="M0 30Q60 40 120 60L170 140" stroke="#79a0a6" stroke-width="3" fill="none"/>`;
+ if(s.terr=="cave"||s.terr=="tunnel"){g+=`<path d="M120 ${H}L150 110Q320 30 490 110L520 ${H}Z" fill="${rock}"/><path d="M230 ${H-40}Q240 170 320 160Q400 170 410 ${H-40}Z" fill="#061820"/><path d="M305 60L335 60 360 ${H-40}H280Z" fill="url(#r${s.id})" opacity=".9"/>`;if(s.terr=="tunnel")g+=`<path d="M440 ${H-60}Q450 230 480 230Q505 240 505 ${H-60}Z" fill="#061820"/>`}
+ if(s.terr=="garden")for(let i=0;i<4;i++){const x=60+i*160+r()*40,h=40+r()*50;g+=`<path d="M${x-70} ${H-40}Q${x} ${H-40-h*2} ${x+70} ${H-40}Z" fill="${rock}" opacity=".95"/>`}
+ for(let i=0;i<9;i++){const x=20+r()*600,y=H-44+r()*10,k=["brain","fans","pillar","brain","fans"][i%5];if(k=="pillar"&&s.terr!="shallow"&&r()<.5)continue;g+=CR8[k](x,y,.7+r()*.5)}
+ const L=s.life.filter(k=>!["fans","pillar","brain","blackCoral"].includes(k)).slice(0,3);
+ const spots=[[470,110,1],[180,200,.9],[520,260,.8]];
+ L.forEach((k,i)=>{const p=spots[i];g+=CR8[k](p[0],p[1],(k=="nurseShark"||k=="shark"||k=="tarpon")?p[2]:p[2]*1.1)});
+ g+=diver(380,200,.9)+diver(430,225,.85);
+ for(let i=0;i<10;i++)g+=`<circle cx="${392+r()*10}" cy="${180-i*16}" r="${1.5+r()*2.5}" fill="none" stroke="#fff" stroke-opacity=".7"/>`;
+ return g+"</svg>"
+}
+function diver(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-14" y="-14" width="26" height="8" rx="4" fill="#ffcf33"/><path d="M-22-2C-10-8 12-8 22-4L22 4C10 6-10 6-22 4Z" fill="#111c22"/><circle cx="27" cy="-2" r="6" fill="#111c22"/><rect x="25" y="-6" width="7" height="5" rx="2" fill="#7fe3f0"/><path d="M-22 0L-44-8-40 0-44 8Z" fill="#ff5a3c"/></g>`}
+
+/* ---------- chart ---------- */
+const svg=document.getElementById("map");
+function drawMap(){
+ let m=`<defs><radialGradient id="sea" cx=".5" cy=".4" r=".8"><stop offset="0" style="stop-color:var(--water)"/><stop offset="1" style="stop-color:var(--water2)"/></radialGradient><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="currentColor" stroke-opacity=".08"/></pattern></defs>
+ <rect width="1000" height="466" fill="url(#sea)"/><rect width="1000" height="466" fill="url(#grid)" style="color:var(--ink)"/>`;
+ const land=LAND.map(d=>`<path d="${d}"/>`).join("");
+ const cays=CAYS.map(c=>{const p=P(c[1],c[2]);return `<ellipse cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" rx="${c[3]}" ry="${c[4]}" transform="rotate(${c[5]} ${p[0].toFixed(1)} ${p[1].toFixed(1)})"/>`}).join("");
+ m+=`<g style="fill:var(--shoal);stroke:var(--shoal)" stroke-width="16" stroke-linejoin="round" opacity=".9">${land}${cays}</g><g style="fill:var(--land);stroke:var(--landk)" stroke-width="1.2">${land}${cays}</g>`;
+ m+=(I.labels||[]).map(t=>`<text class="${t[0]}" x="${t[1]}" y="${t[2]}">${esc(t[3])}</text>`).join("");
+ m+=`<g transform="translate(60 60)" style="color:var(--ink)" opacity=".75"><circle r="26" fill="none" stroke="currentColor" stroke-opacity=".4"/><path d="M0-34L6 0 0 8-6 0Z" style="fill:var(--coral)"/><path d="M0 34L6 0-6 0Z" fill="currentColor" opacity=".45"/><text y="-38" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">N</text></g>`;
+ const px1nm=1852/111320*SC; m+=`<g transform="translate(40 440)" style="color:var(--ink)"><path d="M0 0H${px1nm.toFixed(1)}M0-5V5M${px1nm.toFixed(1)}-5V5" stroke="currentColor" stroke-width="2"/><text x="${(px1nm/2).toFixed(1)}" y="-8" text-anchor="middle" font-size="13" font-weight="600" fill="currentColor">1 nautical mile</text></g>`;
+ const ord=[...S].reverse();
+ m+=ord.map(s=>{const[x,y]=s.xy,[dx,dy,an]=s.lab,dim=!show(s);const ex=expo(s);return `<g class="mk${dim?" dim":""}" tabindex="${dim?-1:0}" role="button" aria-label="${s.rk}. ${esc(s.n)}${s.cur>=2?", current warning":""}" data-id="${s.id}"><g class="mi">
+ ${ex?`<circle cx="${x}" cy="${y}" r="20" fill="none" style="stroke:var(--coral)" stroke-width="2.5" stroke-dasharray="4 4"/>`:""}
+ <circle cx="${x}" cy="${y+2}" r="14" fill="#000" opacity=".2"/><circle class="b" cx="${x}" cy="${y}" r="14" style="fill:${col(s.cur)}" stroke="#fff" stroke-width="2.5"/>
+ <text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Barlow Condensed, Barlow, sans-serif">${s.rk}</text>
+ <text class="lb" x="${x+dx}" y="${y+dy}" text-anchor="${an}">${esc(s.n)}${s.cur>=2?" ⚠":""}</text></g></g>`}).join("");
+ svg.innerHTML=m;fitMarks();
+}
+function fitMarks(){const sc=svg.getBoundingClientRect().width/1000;if(!sc)return;const f=Math.max(1,.62/sc);svg.classList.toggle("far",sc<.55);svg.querySelectorAll(".mk").forEach(g=>{const s=S.find(x=>x.id==g.dataset.id),[x,y]=s.xy;g.firstElementChild.setAttribute("transform",`translate(${x} ${y}) scale(${f.toFixed(3)}) translate(${-x} ${-y})`)})}
+svg.addEventListener("click",e=>{const g=e.target.closest(".mk");if(g)go(g.dataset.id)});
+svg.addEventListener("keydown",e=>{const g=e.target.closest(".mk");if(g&&(e.key=="Enter"||e.key==" ")){e.preventDefault();go(g.dataset.id)}});
+const ms=document.getElementById("ms");let px=0;
+const fitW=()=>ms.clientWidth||880,base=()=>innerWidth<900?880:fitW();
+function setW(w,keep){const minW=fitW(),maxW=base()*3;w=Math.max(minW,Math.min(maxW,w));const cx=(ms.scrollLeft+ms.clientWidth/2)/(svg.clientWidth||1),cy=(ms.scrollTop+ms.clientHeight/2)/(svg.clientHeight||1);px=w;svg.style.minWidth="0";svg.style.width=w+"px";ms.style.overflow=w>minW+1?"auto":"hidden";if(keep!==false){ms.scrollLeft=cx*svg.clientWidth-ms.clientWidth/2;ms.scrollTop=cy*svg.clientHeight-ms.clientHeight/2}document.getElementById("zo").disabled=w<=minW+1;document.getElementById("zf").disabled=w<=minW+1;fitMarks()}
+document.getElementById("zi").onclick=()=>setW((px||svg.clientWidth)*1.4);document.getElementById("zo").onclick=()=>setW((px||svg.clientWidth)/1.4);document.getElementById("zf").onclick=()=>setW(0);
+addEventListener("resize",()=>setW(px,false));
+
+/* ---------- list ---------- */
+const list=document.getElementById("list");
+function curTag(s){return s.cur>=3?`<span class="tag w">⚠ Strong current</span>`:s.cur==2?`<span class="tag a">⚠ Current possible</span>`:`<span class="tag ok">Calm</span>`}
+function drawList(){
+ list.innerHTML=S.map(s=>`<button class="card${show(s)?"":" dim"}" data-id="${s.id}" aria-label="Open briefing: ${esc(s.n)}">
+ <span class="rk" style="background:${col(s.cur)}">${s.rk}</span>
+ <h3>${esc(s.n)}</h3>
+ <span class="meta">${esc(s.type)} · <span class="num">${s.dmin}–${s.dmax} m</span> · ${esc(s.sk)}${logged(s.id)?" · ✓ logged":""}</span>
+ <span><span class="dbar" aria-hidden="true"><i style="left:${s.dmin/30*100}%;width:${(s.dmax-s.dmin)/30*100}%"></i></span>
+ <span class="tags">${curTag(s)}${expo(s)?`<span class="tag w">Exposed today</span>`:C!="none"?`<span class="tag ok">Sheltered today</span>`:""}</span></span></button>`).join("");
+}
+list.addEventListener("click",e=>{const b=e.target.closest(".card");if(b)go(b.dataset.id)});
+
+/* ---------- log storage ---------- */
+let LOG={};try{LOG=JSON.parse(localStorage.getItem("stj-dive-log")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("stj-dive-log",JSON.stringify(LOG))}catch(e){}};
+const logged=id=>LOG[id]&&LOG[id].done;
+
+/* ---------- detail ---------- */
+const sheet=document.getElementById("sheet"),det=document.getElementById("det"),pic=document.getElementById("pic");let cur=null,last=null;
+function go(id){location.hash="site-"+id}
+function open(id){
+ const own=ISLANDS.find(x=>x.ready&&x.sites.some(y=>y.id==id));if(own&&own!==I)setIsland(own.id);
+ const s=S.find(x=>x.id==id);if(!s)return close();cur=s;
+ if(!sheet.classList.contains("on"))last=document.activeElement;
+ pic.innerHTML=scene(s)+`<span class="cap">Illustration · ${esc(s.n)}</span>`;
+ const lg=LOG[s.id]||{};
+ const wcls=s.cur>=3?"r":s.cur==2?"a":"g",wh=s.cur>=3?"⚠ Strong current warning":s.cur==2?"⚠ Current warning":"Conditions";
+ det.innerHTML=`<p class="sub">${esc(I.name)} · #${s.rk} of ${S.length} · ${esc(s.zone)}</p><h2 id="dt">${esc(s.n)}</h2><p class="sub">${esc(s.type)}${s.approx?" · depths approx.":""}</p>
+ <div class="stats">
+  <div><b>Depth</b><span class="num">${s.dmin}–${s.dmax} m</span><br><span class="meta num">${ft(s.dmin)}–${ft(s.dmax)} ft</span></div>
+  <div><b>Current</b><span style="color:${col(s.cur)}">${["None","Light","Moderate","Strong"][s.cur]}</span></div>
+  <div><b>Level</b><span>${esc(s.sk)}</span></div>
+  <div><b>Visibility</b><span class="num">${s.vis}</span></div>
+  ${(I.ports||[]).map(q=>`<div><b>From ${esc(q[0])}</b><span class="num">${nm(L(q[1],q[2]),s).toFixed(1)} nm</span></div>`).join("")}
+  <div><b>Swell exposure</b><span>${s.exp.length?s.exp.map(e=>({N:"North",E:"East",S:"South-east"})[e]).join(", "):"Sheltered"}</span></div>
+  <div><b>Dinghy?</b><span style="font-size:16px">${esc(s.dinghy)}</span></div>
+ </div>
+ ${expo(s)?`<div class="warn r"><h3>Exposed in today's conditions</h3>You set “${({N:"North swell",E:"Strong east trades",S:"South-east swell"})[C]}”. This site faces that sea — pick a sheltered site instead.</div>`:""}
+ <div class="warn ${wcls}"><h3>${wh}</h3>${esc(s.warn)}</div>
+ <h4>The dive</h4><p>${esc(s.d)}</p>
+ <h4>How we'd dive it</h4><p>${esc(s.plan)}</p>
+ <h4>Watch for</h4><div class="life">${s.life.map(k=>`<span>${icon(k)}${NAMES[k]}</span>`).join("")}</div>
+ <h4>Hazards</h4><ul>${s.haz.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
+ <h4>Mooring</h4><p>${esc(s.moor)}</p>
+ <h4>Position</h4><div class="coord"><span class="num" style="font-size:18px">${dms(s.lat,"N","S")} · ${dms(s.lon,"E","W")}</span><button id="cp">Copy</button></div>
+ <p class="meta">Approximate dive area for planning — confirm the mooring on your chartplotter.</p>
+ <p class="coord"><a class="lnk" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(s.photo)}">Real photos ↗</a><a class="lnk" href="https://www.nps.gov/viis/planyourvisit/boating-information.htm">Park marine map ↗</a></p>
+ <div class="log"><h4 style="margin-top:0">Our log</h4>
+  <label><input type="checkbox" id="lgd" ${lg.done?"checked":""}> We've dived it</label>
+  <div class="stars" role="group" aria-label="Our rating">${[1,2,3,4,5].map(i=>`<button data-s="${i}" class="${(lg.stars||0)>=i?"on":""}" aria-label="${i} star">★</button>`).join("")}</div>
+  <label for="lgn" class="meta">Notes (date, depth, what we saw)</label><textarea id="lgn" placeholder="e.g. 12 Dec — 18 m, eagle ray at the north tip"></textarea>
+  <p class="meta">Saved on this device only.</p></div>`;
+ document.getElementById("lgn").value=lg.notes||"";
+ sheet.classList.add("on");sheet.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
+ document.getElementById("pane").scrollTop=0;document.getElementById("bk").focus();
+}
+function close(){if(!sheet.classList.contains("on"))return;sheet.classList.remove("on");sheet.setAttribute("aria-hidden","true");document.body.style.overflow="";cur=null;drawList();if(last&&last.focus)last.focus()}
+det.addEventListener("click",e=>{
+ if(!cur)return;const L=LOG[cur.id]=LOG[cur.id]||{};
+ if(e.target.id=="cp"){const t=cur.lat.toFixed(5)+", "+cur.lon.toFixed(5);navigator.clipboard.writeText(t).then(()=>e.target.textContent="Copied ✓",()=>e.target.textContent=t)}
+ const st=e.target.closest("[data-s]");if(st){L.stars=+st.dataset.s;save();det.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",+b.dataset.s<=L.stars))}
+});
+det.addEventListener("change",e=>{if(cur&&e.target.id=="lgd"){(LOG[cur.id]=LOG[cur.id]||{}).done=e.target.checked;save()}});
+det.addEventListener("input",e=>{if(cur&&e.target.id=="lgn"){(LOG[cur.id]=LOG[cur.id]||{}).notes=e.target.value;save()}});
+document.getElementById("bk").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);close()};
+sheet.addEventListener("click",e=>{if(e.target===sheet)document.getElementById("bk").click()});
+const step=d=>{if(cur)go(S[(cur.rk-1+d+S.length)%S.length].id)};
+document.getElementById("pv").onclick=()=>step(-1);document.getElementById("nx").onclick=()=>step(1);
+addEventListener("keydown",e=>{if(!cur)return;if(e.key=="Escape")document.getElementById("bk").click();if(e.target.tagName=="TEXTAREA")return;if(e.key=="ArrowRight")step(1);if(e.key=="ArrowLeft")step(-1)});
+function route(){const h=location.hash.replace("#","");if(h.startsWith("site-"))open(h.slice(5));else close()}
+addEventListener("hashchange",route);
+
+/* ---------- filters ---------- */
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawMap();drawList()});
+document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{C=b.dataset.c;document.querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawMap();drawList()});
+
+/* ---------- buoys ---------- */
+const BU=[["#f08a24","#2a62c9","Orange, blue stripe","Snorkel & scuba — your dive buoy"],["#f4f4f4","#2a62c9","White, blue stripe","General day/overnight, boats to 60 ft (big-boat version 61–100 ft)"],["#2a62c9","#f4f4f4","Blue, white stripe","Commercial permit holders have priority"],["#f2cc1f","#2a62c9","Yellow, blue stripe","Permitted hardnose fishing, Cabritte Horn only"]];
+document.getElementById("buoys").innerHTML=BU.map(b=>`<div><svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="16" fill="${b[0]}" stroke="#0003"/><rect x="3" y="15" width="32" height="8" fill="${b[1]}"/></svg><span><b>${b[2]}</b><br><span style="color:#bcdde2;font-size:14px">${b[3]}</span></span></div>`).join("")+`<p style="font-size:14px;margin:4px 0 0">Overnight on a park mooring: $26 per night, self-pay before dark.</p>`;
+
+setIsland("stjohn");drawMap();drawList();route();
+setW(base(),false);if(innerWidth<900)requestAnimationFrame(()=>{ms.scrollLeft=(ms.scrollWidth-ms.clientWidth)*.38});
+}
+</script>
+<script>
+if("serviceWorker" in navigator){addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+</script>
+</body>
+</html>
