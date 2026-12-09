@@ -1,4 +1,4 @@
-# Virgin Islands Dive Atlas
+# Tomer's Buddy — Virgin Islands Dive Atlas
 
 Offline dive-site app (PWA). Live at https://tomerasus.github.io/dive-atlas/
 
