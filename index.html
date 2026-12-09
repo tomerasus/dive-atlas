@@ -101,8 +101,21 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 .pick .pr{grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--calm);border:3px solid #fff;font:700 21px "Barlow Condensed",sans-serif}
 .pick small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd27a;font-weight:600}.pick b{font:700 22px/1.1 "Barlow Condensed",sans-serif}.pick em{grid-column:2;font-style:normal;font-size:14px;color:#c4e3e7}.pick .go{grid-row:1/span 3;grid-column:3;font-size:22px;opacity:.8}
 @media (min-width:900px){.pick{grid-template-columns:auto 1fr;padding:18px}.pick .go{display:none}.pick b{font-size:26px}}
-.lhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}.gpxall{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.lhd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}.gpxall{min-height:40px;padding:0 14px;font-size:15px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600}
 .gpxb{border:inherit;font:inherit;cursor:pointer}
+
+/* v16 map → list transition */
+.hero{padding-bottom:clamp(18px,3vw,30px)}
+.hero .mapbox{border-radius:18px;box-shadow:0 14px 34px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.08)}
+.mapfoot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-top:14px}
+.mapfoot .legend{margin:0;padding:0;max-width:none;color:#c4e3e7;font-size:13.5px;gap:6px 14px}
+.mapfoot .legend .dot{border-color:#083c4c;box-shadow:0 0 0 1px rgba(255,255,255,.4)}.mapfoot .legend .dot.sq{background:#c4e3e7}.mapfoot .legend .dot.an{color:#fff}
+.mapfoot .offl{margin:0;padding:4px 12px;border-radius:999px;background:rgba(15,163,154,.18);border:1px solid rgba(127,224,214,.35);color:#bff3ec;font-size:13px;max-width:none}
+.mapfoot .hint{flex:1 0 100%;padding:0;margin:0;max-width:none;font-size:13px;color:#9fc6cc}
+.mapfoot .hint summary{cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:32px;color:#a9d3d9;font-weight:500;list-style:none}.mapfoot .hint summary::-webkit-details-marker{display:none}
+.mapfoot .hint summary::before{content:"ⓘ";font-size:15px}.mapfoot .hint p{margin:4px 0 0;max-width:80ch;line-height:1.5}
+#sites{padding-top:clamp(30px,5vw,56px)}
+.zoom button{width:40px;height:40px;font-size:20px;background:rgba(255,255,255,.88)}
 .mapbox{position:relative;border-radius:14px 14px 0 0;overflow:hidden;background:var(--water);box-shadow:0 -1px 0 rgba(255,255,255,.12)}
 .mapscroll{overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 #map{display:block;width:100%;height:auto;margin:0 auto;touch-action:pan-x pan-y}#map.far .lb{display:none}.zoom button:disabled{opacity:.45}
@@ -160,11 +173,13 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
    <div class="mapscroll" id="ms"><svg id="map" viewBox="0 0 1000 466" role="img" aria-label="Chart of St. John with numbered dive sites"></svg></div>
    <div class="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zf" aria-label="Show whole map" title="Whole map" style="font-size:18px">⤢</button><button id="zme" aria-label="Show my position" title="Near me" style="font-size:20px">◎</button></div>
   </div>
+ <div class="mapfoot">
+  <div class="legend" aria-label="Map legend"><span><i class="dot" style="background:var(--calm)"></i>Calm</span><span><i class="dot" style="background:var(--amber)"></i>Current possible</span><span><i class="dot" style="background:var(--red)"></i>Strong current</span><span><i class="dot sq"></i>Shore entry</span><span><i class="dot an">⚓</i>Anchorage</span></div>
+  <p class="offl" id="offl" aria-live="polite"></p>
+  <details class="hint"><summary>About this chart</summary><p>Chart drawn from open coastline data and simplified — small cays are approximate. Not for navigation; site pins mark the general dive area, not the exact mooring. Where the outline is rough, or pins crowd together, they sit just offshore with a thin leader line — the briefing gives the real position. Use + / − to zoom, ⤢ for the whole map; drag to pan when zoomed in. Names hide when zoomed far out — tap a number.</p></details>
+ </div>
  </div>
 </header>
-<div class="legend" aria-label="Map legend"><span><i class="dot" style="background:var(--calm)"></i>Calm</span><span><i class="dot" style="background:var(--amber)"></i>Current possible</span><span><i class="dot" style="background:var(--red)"></i>Strong current</span><span><i class="dot sq"></i>Shore entry</span><span><i class="dot an">⚓</i>Anchorage</span></div>
-<p class="offl" id="offl" aria-live="polite"></p>
-<p class="hint">Chart drawn from open coastline data and simplified — small cays are approximate. Not for navigation; site pins mark the general dive area, not the exact mooring. Where the outline is rough, or pins crowd together, they sit just offshore with a thin leader line — the briefing gives the real position. Use + / − to zoom, ⤢ for the whole map; drag to pan when zoomed in. Names hide when zoomed far out — tap a number.</p>
 
 <style>
 .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:14px;margin-top:18px}
