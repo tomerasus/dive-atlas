@@ -36,7 +36,8 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 
 <style>
 .hero{padding-top:max(clamp(24px,4vw,56px),env(safe-area-inset-top));background:linear-gradient(180deg,var(--deep) 0%,var(--deep2) 100%);color:#eaf7f8;padding-bottom:0}
-.hero h1{font-size:clamp(36px,6vw,56px);font-weight:700;letter-spacing:.01em}
+.hero h1{font-size:clamp(40px,7vw,64px);font-weight:700;letter-spacing:.01em}
+.hero .isub{margin:.25em 0 0;font:600 clamp(22px,3vw,28px)/1.1 "Barlow Condensed",Barlow,sans-serif;color:#9fe3ea;max-width:none}
 .hero p{max-width:62ch;margin:.6em 0 0;color:#c4e3e7;font-size:17px}
 .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
 .brand{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}.bn{font:700 20px "Barlow Condensed",Barlow,sans-serif;letter-spacing:.04em;color:#fff}
@@ -70,8 +71,9 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
  <div class="wrap">
   <div class="top">
    <div>
-    <div class="brand"><span class="bn">Tomer's Buddy Atlas</span><a class="tip" href="#support">♥ Gear Locker</a><details class="isl" id="isl"><summary><span class="hb" aria-hidden="true"></span>Islands · <b id="iname2">St. John</b></summary><nav id="inav" aria-label="Choose island"></nav></details></div>
-    <h1><span id="iname">St. John</span> Dive Atlas</h1>
+    <div class="brand"><a class="tip" href="#support">♥ Support</a><details class="isl" id="isl"><summary><span class="hb" aria-hidden="true"></span>Islands · <b id="iname2">St. John</b></summary><nav id="inav" aria-label="Choose island"></nav></details></div>
+    <h1>Tomer's Buddy Atlas</h1>
+    <p class="isub"><span id="iname">St. John</span> · dive sites</p>
     <p id="iblurb"></p>
    </div>
    <div class="legend" aria-label="Map legend">
@@ -150,10 +152,10 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 </style>
 <section class="band gear" id="support">
  <div class="wrap">
-  <h2>The Gear Locker: buy the buddies some gear</h2>
-  <p>This atlas is free and stays free. If it found you a great dive, toss something in the locker — every tap opens PayPal with that amount filled in.</p>
+  <h2>Support the atlas: the Gear Locker</h2>
+  <p>This atlas is free and stays free. If it found you a great dive, you can support it with a donation — pick a piece of gear and PayPal opens with that suggested donation filled in.</p>
   <div class="gl" id="gl"></div>
-  <p class="fine">Voluntary tips to Tomer via PayPal.me — nothing is sold, and the amounts are just for fun. Payment happens on PayPal's site, not in this app.</p>
+  <p class="fine">Donations are voluntary and support the upkeep of Tomer's Buddy Atlas. Nothing is sold — the gear names and amounts are just suggestions for fun. Donations are handled on PayPal's site, not in this app.</p>
  </div>
 </section>
 
@@ -855,8 +857,8 @@ const GI={snorkel:'<path d="M14 6V26Q14 34 22 34H30" stroke="#ffb000" stroke-wid
  reg:'<circle cx="24" cy="22" r="12" fill="#333"/><circle cx="24" cy="22" r="6" fill="#ffd400"/><path d="M36 22H50" stroke="#333" stroke-width="5"/><circle cx="50" cy="14" r="5" fill="#ffd400"/>',
  comp:'<rect x="14" y="8" width="28" height="24" rx="6" fill="#0b2730"/><rect x="18" y="12" width="20" height="16" rx="3" fill="#7fe3f0"/><text x="28" y="24" font-size="9" text-anchor="middle" font-weight="700" fill="#0b2730">18m</text><path d="M20 8V2H36V8M20 32V38H36V32" fill="#333"/>',
  boat:'<path d="M4 24H52L44 34H12Z" fill="#fff" stroke="#0b2730" stroke-width="2"/><rect x="20" y="14" width="16" height="10" fill="#0b4f63"/><path d="M0 36Q14 32 28 36T56 36" stroke="#2a62c9" stroke-width="3" fill="none"/>'};
-const GEAR=[["snorkel","Snorkel",5,"Keeps us breathing at the surface."],["defog","Mask defog",3,"So we can actually see the turtles."],["mask","Dive mask",12,"A fresh, leak-free view of the reef."],["fin","One blue fin",15,"We'll swim in circles until the second arrives."],["fins","Two blue fins",30,"Now we're actually going somewhere."],["tank","A nitrox fill",20,"Longer bottom time at the Hilma Hooker."],["smb","SMB & reel",35,"So the boat can find us after a drift."],["light","Dive light",40,"For seahorses at Frederiksted Pier at night."],["bcd","Chip in for a BCD",75,"Perfect buoyancy over the Cousteau garden."],["reg","Regulator",120,"The most important breath in the atlas."],["comp","Dive computer",200,"Keeps two buddies safe and nerdy."],["boat","Fuel for the next island",50,"Helps us chart St. Thomas and the BVI next."]];
-document.getElementById("gl").innerHTML=GEAR.map(g=>`<a class="gi" href="${PP}/${g[2]}USD" target="_blank" rel="noopener"><svg viewBox="0 0 56 40" aria-hidden="true">${GI[g[0]]}</svg><b>${esc(g[1])}</b><small>${esc(g[3])}</small><span class="pr">$${g[2]}</span></a>`).join("")+`<a class="gi any" href="${PP}" target="_blank" rel="noopener"><svg viewBox="0 0 56 40" aria-hidden="true"><path d="M28 36C10 24 4 16 10 9 15 3 24 5 28 12 32 5 41 3 46 9 52 16 46 24 28 36Z" fill="#ff5a3c"/></svg><b>Go wild</b><small>Any amount — a whole liveaboard week if you insist.</small><span class="pr">You choose</span></a>`;
+const GEAR=[["snorkel","Snorkel",5,"Keeps us breathing at the surface."],["defog","Mask defog",3,"So we can actually see the turtles."],["mask","Dive mask",12,"A fresh, leak-free view of the reef."],["fin","One blue fin",15,"We'll swim in circles until the second arrives."],["fins","Two blue fins",30,"Now we're actually going somewhere."],["tank","A nitrox fill",20,"Longer bottom time at the Hilma Hooker."],["smb","SMB & reel",35,"So the boat can find us after a drift."],["light","Dive light",40,"For seahorses at Frederiksted Pier at night."],["bcd","Chip in for a BCD",75,"Perfect buoyancy over the Cousteau garden."],["reg","Regulator",120,"The most important breath in the atlas."],["comp","Dive computer",200,"Keeps two buddies safe and nerdy."],["boat","Fuel for the next island",50,"Supports charting St. Thomas and the BVI next."]];
+document.getElementById("gl").innerHTML=GEAR.map(g=>`<a class="gi" aria-label="Donate ${g[2]} dollars: ${esc(g[1])}" href="${PP}/${g[2]}USD" target="_blank" rel="noopener"><svg viewBox="0 0 56 40" aria-hidden="true">${GI[g[0]]}</svg><b>${esc(g[1])}</b><small>${esc(g[3])}</small><span class="pr">Donate $${g[2]}</span></a>`).join("")+`<a class="gi any" href="${PP}" target="_blank" rel="noopener"><svg viewBox="0 0 56 40" aria-hidden="true"><path d="M28 36C10 24 4 16 10 9 15 3 24 5 28 12 32 5 41 3 46 9 52 16 46 24 28 36Z" fill="#ff5a3c"/></svg><b>Go wild</b><small>Any amount — a whole liveaboard week if you insist.</small><span class="pr">Donate any amount</span></a>`;
 setIsland("stjohn");renderIsl();drawMap();drawList();route();
 setW(base(),false);if(innerWidth<900)requestAnimationFrame(()=>{ms.scrollLeft=(ms.scrollWidth-ms.clientWidth)*.38});
 }
