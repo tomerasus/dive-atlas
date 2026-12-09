@@ -118,7 +118,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 .zoom button{width:40px;height:40px;font-size:20px;background:rgba(255,255,255,.88)}
 .mapbox{position:relative;border-radius:14px 14px 0 0;overflow:hidden;background:var(--water);box-shadow:0 -1px 0 rgba(255,255,255,.12)}
 .mapscroll{overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-#map{display:block;width:100%;height:auto;margin:0 auto;touch-action:pan-x pan-y}#map.far .lb{display:none}.zoom button:disabled{opacity:.45}
+#map{display:block;width:100%;height:auto;margin:0 auto;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}.mapscroll.grab{cursor:grabbing}#map.far .lb{display:none}.zoom button:disabled{opacity:.45}
 .zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
 .zoom button{width:44px;height:44px;border-radius:10px;border:0;background:rgba(255,255,255,.92);color:#0b2730;font-size:22px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .mk{cursor:pointer}.mk circle.b{transition:transform .2s;transform-box:fill-box;transform-origin:center}.mk:hover circle.b,.mk:focus circle.b{transform:scale(1.18)}
@@ -176,7 +176,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
  <div class="mapfoot">
   <div class="legend" aria-label="Map legend"><span><i class="dot" style="background:var(--calm)"></i>Calm</span><span><i class="dot" style="background:var(--amber)"></i>Current possible</span><span><i class="dot" style="background:var(--red)"></i>Strong current</span><span><i class="dot sq"></i>Shore entry</span><span><i class="dot an">⚓</i>Anchorage</span></div>
   <p class="offl" id="offl" aria-live="polite"></p>
-  <details class="hint"><summary>About this chart</summary><p>Chart drawn from open coastline data and simplified — small cays are approximate. Not for navigation; site pins mark the general dive area, not the exact mooring. Where the outline is rough, or pins crowd together, they sit just offshore with a thin leader line — the briefing gives the real position. Use + / − to zoom, ⤢ for the whole map; drag to pan when zoomed in. Names hide when zoomed far out — tap a number.</p></details>
+  <details class="hint"><summary>About this chart</summary><p>Chart drawn from open coastline data and simplified — small cays are approximate. Not for navigation; site pins mark the general dive area, not the exact mooring. Where the outline is rough, or pins crowd together, they sit just offshore with a thin leader line — the briefing gives the real position. Pinch or double-tap to zoom, drag to move; or use + / −, ⤢ for the whole map; drag to pan when zoomed in. Names hide when zoomed far out — tap a number.</p></details>
  </div>
  </div>
 </header>
@@ -1527,6 +1527,23 @@ const fitW=()=>ms.clientWidth||880,capW=()=>Math.round(innerHeight*.78*1000/VH),
 function setW(w,keep){const minW=innerWidth<900?fitW():Math.min(fitW(),capW()),maxW=base()*3;w=Math.max(minW,Math.min(maxW,w));const cx=(ms.scrollLeft+ms.clientWidth/2)/(svg.clientWidth||1),cy=(ms.scrollTop+ms.clientHeight/2)/(svg.clientHeight||1);px=w;svg.style.minWidth="0";svg.style.width=w+"px";ms.style.overflow=w>minW+1?"auto":"hidden";if(keep!==false){ms.scrollLeft=cx*svg.clientWidth-ms.clientWidth/2;ms.scrollTop=cy*svg.clientHeight-ms.clientHeight/2}document.getElementById("zo").disabled=w<=minW+1;document.getElementById("zf").disabled=w<=minW+1;fitMarks()}
 document.getElementById("zi").onclick=()=>setW((px||svg.clientWidth)*1.4);document.getElementById("zo").onclick=()=>setW((px||svg.clientWidth)/1.4);document.getElementById("zf").onclick=()=>setW(0);
 addEventListener("resize",()=>setW(px,false));
+/* ---------- finger gestures: pinch, pan, double-tap; trackpad/ctrl-wheel; mouse drag ---------- */
+{let g=null,lastTap=0,moved=false;
+ const rel=(x,y)=>{const r=ms.getBoundingClientRect();return[x-r.left,y-r.top]};
+ const zoomAt=(w,cx,cy,base)=>{const b=base||{w:svg.clientWidth,fx:(ms.scrollLeft+cx)/(svg.clientWidth||1),fy:(ms.scrollTop+cy)/(svg.clientHeight||1)};setW(w,false);ms.scrollLeft=b.fx*svg.clientWidth-cx;ms.scrollTop=b.fy*svg.clientHeight-cy};
+ const mid=t=>rel((t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ ms.addEventListener("touchstart",e=>{moved=false;if(e.touches.length==2){const[cx,cy]=mid(e.touches);g={d:dist(e.touches),w:svg.clientWidth,fx:(ms.scrollLeft+cx)/svg.clientWidth,fy:(ms.scrollTop+cy)/svg.clientHeight};e.preventDefault()}},{passive:false});
+ ms.addEventListener("touchmove",e=>{if(g&&e.touches.length==2){e.preventDefault();moved=true;const[cx,cy]=mid(e.touches);zoomAt(g.w*dist(e.touches)/g.d,cx,cy,g)}else moved=true},{passive:false});
+ ms.addEventListener("touchend",e=>{if(e.touches.length<2)g=null;
+  if(e.touches.length==0&&e.changedTouches.length==1&&!moved&&!e.target.closest(".mk")){const t=e.changedTouches[0],now=Date.now();
+   if(now-lastTap<300){e.preventDefault();const[cx,cy]=rel(t.clientX,t.clientY),w=svg.clientWidth;zoomAt(w*1.8>base()*3-1?0:w*1.8,cx,cy);lastTap=0}else lastTap=now}});
+ ms.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();const[cx,cy]=rel(e.clientX,e.clientY);zoomAt(svg.clientWidth*Math.exp(-e.deltaY*.01),cx,cy)},{passive:false});
+ let md=null;
+ ms.addEventListener("pointerdown",e=>{if(e.pointerType!="mouse"||e.button!=0||ms.style.overflow!="auto")return;md={x:e.clientX,y:e.clientY,l:ms.scrollLeft,t:ms.scrollTop,drag:false}});
+ addEventListener("pointermove",e=>{if(!md)return;const dx=e.clientX-md.x,dy=e.clientY-md.y;if(!md.drag&&Math.hypot(dx,dy)>5){md.drag=true;ms.classList.add("grab")}if(md.drag){ms.scrollLeft=md.l-dx;ms.scrollTop=md.t-dy}});
+ addEventListener("pointerup",()=>{if(md&&md.drag){ms.addEventListener("click",ev=>{ev.stopPropagation();ev.preventDefault()},{capture:true,once:true})}md=null;ms.classList.remove("grab")});
+ ms.addEventListener("dblclick",e=>{if(e.target.closest(".mk"))return;const[cx,cy]=rel(e.clientX,e.clientY);zoomAt(svg.clientWidth*1.8,cx,cy)});
+}
 
 /* ---------- list ---------- */
 const list=document.getElementById("list");
