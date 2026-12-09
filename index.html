@@ -80,6 +80,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
     <span><i class="dot" style="background:var(--calm)"></i>Calm / light current</span>
     <span><i class="dot" style="background:var(--amber)"></i>Current possible</span>
     <span><i class="dot" style="background:var(--red)"></i>Strong current</span>
+    <span><i class="dot" style="background:#fff;border-radius:3px"></i>Square = shore entry</span>
    </div>
   </div>
   <div class="ctr">
@@ -87,6 +88,11 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
     <button class="chip" data-f="all" aria-pressed="true" id="fall">All</button>
     <button class="chip" data-f="calm" aria-pressed="false">Calm only</button>
     <button class="chip" data-f="cur" aria-pressed="false">Current sites</button>
+   </div>
+   <div class="grp" role="group" aria-label="Access"><b>Access</b>
+    <button class="chip" data-a="all" aria-pressed="true">Boat & shore</button>
+    <button class="chip" data-a="boat" aria-pressed="false">Boat</button>
+    <button class="chip" data-a="shore" aria-pressed="false">Shore</button>
    </div>
    <div class="grp" role="group" aria-label="Today's sea conditions"><b>Sea today</b>
     <button class="chip" data-c="none" aria-pressed="true">Settled</button>
@@ -109,7 +115,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 .card{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;align-items:start;transition:transform .15s}
 .card:hover{transform:translateY(-2px)}.card.dim{opacity:.4}
 .rk{grid-row:span 3;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 22px "Barlow Condensed",sans-serif;border:3px solid #fff;box-shadow:0 1px 0 var(--line)}
-.card h3{font-size:22px}.meta{font-size:14px;color:var(--mute)}
+.card h3{font-size:22px}.lsec{margin-top:26px}.lh{font-size:28px}.lh span{font-size:18px;color:var(--mute)}.tag.sh{background:light-dark(#e9e1c8,#3a3320);color:light-dark(#5e4a12,#f1dc9a)}.tag.bt{background:light-dark(#dbe7f7,#17304f);color:light-dark(#1d4f8a,#a9c9f1)}.meta{font-size:14px;color:var(--mute)}
 .dbar{position:relative;height:8px;border-radius:4px;background:light-dark(#dbeaec,#16343d);margin-top:6px}.dbar i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#5fc6d3,#0b4f63)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tag{font-size:13px;padding:2px 9px;border-radius:999px;background:light-dark(#e2eff1,#143640);white-space:nowrap}
 .tag.w{background:light-dark(#fde5e8,#4a1720);color:light-dark(#a3122a,#ffb3be)}.tag.a{background:light-dark(#fff1d6,#433210);color:light-dark(#8a5a00,#ffd27a)}.tag.ok{background:light-dark(#dcf5f1,#0f3d38);color:light-dark(#0b6d66,#7fe0d6)}
@@ -119,7 +125,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
  <div class="wrap">
   <h2 id="lhead">The sites, ranked</h2>
   <p>Ranked on reef health, topography and big-animal odds. Red and amber sites are listed in full so you know why we usually skip them — use “Calm only” to plan around current.</p>
-  <div class="list" id="list"></div>
+  <div id="list"></div>
  </div>
 </section>
 
@@ -1019,7 +1025,25 @@ const ft=m=>Math.round(m*3.281);
 const esc0=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let F="all",C="none";
 const expo=s=>C!="none"&&s.exp.includes(C);
-const show=s=>F=="all"||(F=="calm"?s.cur<=1:s.cur>=2);
+
+/* ---------- shore vs boat access ---------- */
+const BM="Marked by a yellow stone on the coast road; rocky entry — wear boots.";
+const ACC={
+ tektite:["both","Beach entry at Great Lameshur Bay (rough road access)."],waterlemon:["both","Park at the Annaberg sugar-mill ruins and walk about 10 minutes along the shore trail."],saltpond:["both","Short walk from the Salt Pond Beach parking; enter from the beach."],
+ "sx-cane":["both","Beach entry at Cane Bay; swim about 100 m out to the drop-off."],"sx-pier":["shore","Enter from the beach beside the pier — never when a cruise ship is alongside."],"sx-davis":["both","Beach entry — check the surf in winter."],
+ "bo-hilma":["both",BM],"bo-karpata":["both",BM],"bo-salt":["shore","Walk in beside the pier; closed when a ship is loading."],"bo-1000":["both","About 70 limestone steps down the cliff to a rocky entry."],"bo-bari":["both",BM],"bo-angel":["both",BM],"bo-slagbaai":["both","Inside Washington Slagbaai park — Nature Fee covers entry; sandy beach entry."],
+ "cu-superior":["both","Shore entry near the harbour, best with a local guide; check shipping first."],"cu-mushroom":["both","Beach entry — check locally for the access point."],"cu-lagun":["both","Beach entry in the cove."],"cu-tug":["both","Entry from the Caracasbaai shore."],"cu-kalki":["both","Beach entry at Playa Kalki."],"cu-casabao":["both","Beach entry at Cas Abao (beach fee)."],"cu-portomari":["both","Beach entry at Porto Mari (beach fee)."],
+ "st-coki":["shore","Beach entry at Coki Beach next to Coral World."],
+ "sp-carlos":["both","Walk-in from Carlos Rosario or Tamarindo beach."],"sp-mosquito":["shore","Entry from the old pier."],"sp-patti":["both","Very close to shore — beach entry."],
+ "pr-tres":["both","Beach entry in Rincón — summer only."],"pr-natural":["shore","Beach entry at El Natural."],
+ "ab-andes":["both","Swim out from Deep Bay beach."],
+ "dm-champagne":["both","Rocky beach entry at Champagne Beach."],
+ "sl-chastanet":["both","Beach entry at Anse Chastanet."],
+ "ar-mangel":["both","Beach entry at Mangel Halto; the current helps you back through the channel."],"ar-kappel":["both","From the Mangel Halto beach entry."],"ar-malmok":["both","Beach entry at Malmok."],"ar-baby":["both","Beach entry at Baby Beach; check tides before leaving the lagoon."]};
+const acc=s=>(ACC[s.id]||["boat"])[0],entry=s=>(ACC[s.id]||[,""])[1];
+const accTag=s=>acc(s)=="shore"?`<span class="tag sh">◼ Shore dive</span>`:acc(s)=="both"?`<span class="tag sh">◼ Shore or boat</span>`:`<span class="tag bt">Boat dive</span>`;
+let A="all";
+const show=s=>(F=="all"||(F=="calm"?s.cur<=1:s.cur>=2))&&(A=="all"||(A=="boat"?acc(s)!="shore":acc(s)!="boat"));
 
 /* ---------- creatures ---------- */
 const CR8={
@@ -1101,7 +1125,7 @@ function drawMap(){
  const ord=[...S].reverse();
  m+=ord.map(s=>{const[x,y]=s.xy,[dx,dy,an]=s.lab||s.lb,dim=!show(s),[bx,by]=s.base,moved=Math.hypot(bx-x,by-y)>5;const ex=expo(s);return `<g class="mk${dim?" dim":""}" tabindex="${dim?-1:0}" role="button" aria-label="${s.rk}. ${esc(s.n)}${s.cur>=2?", current warning":""}" data-id="${s.id}"><g class="mi">
  ${moved?`<path d="M${bx} ${by}L${x} ${y}" stroke="currentColor" stroke-width="1.4" opacity=".55" style="color:var(--ink)"/><circle cx="${bx}" cy="${by}" r="3" style="fill:var(--ink)"/>`:""}${ex?`<circle cx="${x}" cy="${y}" r="20" fill="none" style="stroke:var(--coral)" stroke-width="2.5" stroke-dasharray="4 4"/>`:""}
- <circle cx="${x}" cy="${y+2}" r="14" fill="#000" opacity=".2"/><circle class="b" cx="${x}" cy="${y}" r="14" style="fill:${col(s.cur)}" stroke="#fff" stroke-width="2.5"/>
+ <circle cx="${x}" cy="${y+2}" r="14" fill="#000" opacity=".2"/>${acc(s)=="boat"?`<circle class="b" cx="${x}" cy="${y}" r="14" style="fill:${col(s.cur)}" stroke="#fff" stroke-width="2.5"/>`:`<rect class="b" x="${x-13}" y="${y-13}" width="26" height="26" rx="5" style="fill:${col(s.cur)}" stroke="#fff" stroke-width="2.5"/>`}
  <text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Barlow Condensed, Barlow, sans-serif">${s.rk}</text>
  <text class="lb" x="${x+dx}" y="${y+dy}" text-anchor="${an}">${esc(s.n)}${s.cur>=2?" ⚠":""}</text></g></g>`}).join("");
  svg.innerHTML=m;fitMarks();
@@ -1118,13 +1142,16 @@ addEventListener("resize",()=>setW(px,false));
 /* ---------- list ---------- */
 const list=document.getElementById("list");
 function curTag(s){return s.cur>=3?`<span class="tag w">⚠ Strong current</span>`:s.cur==2?`<span class="tag a">⚠ Current possible</span>`:`<span class="tag ok">Calm</span>`}
-function drawList(){
- list.innerHTML=S.map(s=>`<button class="card${show(s)?"":" dim"}" data-id="${s.id}" aria-label="Open briefing: ${esc(s.n)}">
- <span class="rk" style="background:${col(s.cur)}">${s.rk}</span>
+function card(s){return `<button class="card${show(s)?"":" dim"}" data-id="${s.id}" aria-label="Open briefing: ${esc(s.n)}">
+ <span class="rk" style="background:${col(s.cur)};border-radius:${acc(s)=="boat"?"50%":"10px"}">${s.rk}</span>
  <h3>${esc(s.n)}</h3>
  <span class="meta">${esc(s.type)} · <span class="num">${s.dmin}–${s.dmax} m</span> · ${esc(s.sk)}${logged(s.id)?" · ✓ logged":""}</span>
- <span><span class="dbar" aria-hidden="true"><i style="left:${s.dmin/30*100}%;width:${(s.dmax-s.dmin)/30*100}%"></i></span>
- <span class="tags">${curTag(s)}${expo(s)?`<span class="tag w">Exposed today</span>`:C!="none"?`<span class="tag ok">Sheltered today</span>`:""}</span></span></button>`).join("");
+ <span><span class="dbar" aria-hidden="true"><i style="left:${s.dmin/30*100}%;width:${(Math.min(s.dmax,30)-s.dmin)/30*100}%"></i></span>
+ <span class="tags">${accTag(s)}${curTag(s)}${expo(s)?`<span class="tag w">Exposed today</span>`:C!="none"?`<span class="tag ok">Sheltered today</span>`:""}</span></span></button>`}
+function drawList(){
+ const boat=S.filter(s=>A=="boat"?acc(s)!="shore":acc(s)=="boat"),shore=S.filter(s=>acc(s)!="boat");
+ const sec=(t,sub,arr)=>arr.length?`<div class="lsec"><h3 class="lh">${t} <span>${arr.length}</span></h3><p class="meta">${sub}</p><div class="list">${arr.map(card).join("")}</div></div>`:"";
+ list.innerHTML=(A!="shore"?sec("Boat dives",A=="boat"?"Everything you can dive from the boat, including sites that also have a shore entry.":"Boat-only sites — numbers are the overall ranking.",boat):"")+(A!="boat"?sec("Shore dives","Walk-in entries — many can also be done from the boat.",shore):"")||`<p class="meta">No ${A} dives on this island.</p>`;
 }
 list.addEventListener("click",e=>{const b=e.target.closest(".card");if(b)go(b.dataset.id)});
 
@@ -1173,6 +1200,7 @@ function open(id){
   <div><b>Visibility</b><span class="num">${s.vis}</span></div>
   ${(I.ports||[]).map(q=>`<div><b>From ${esc(q[0])}</b><span class="num">${nm(L(q[1],q[2]),s).toFixed(1)} nm</span></div>`).join("")}
   <div><b>Swell exposure</b><span>${s.exp.length?s.exp.map(e=>({N:"North",E:"East",S:"South",W:"West"})[e]).join(", "):"Sheltered"}</span></div>
+  <div><b>Access</b><span style="font-size:16px">${{shore:"Shore dive",both:"Shore or boat",boat:"Boat only"}[acc(s)]}</span></div>
   <div><b>Dinghy?</b><span style="font-size:16px">${esc(s.dinghy)}</span></div>
  </div>
  ${expo(s)?`<div class="warn r"><h3>Exposed in today's conditions</h3>You set “${({N:"North swell",E:"Strong east trades",S:"South swell",W:"West swell"})[C]}”. This site faces that sea — pick a sheltered site instead.</div>`:""}
@@ -1181,6 +1209,7 @@ function open(id){
  <p class="meta">Simplified outline — the dashed ring marks the general dive area, not the exact mooring. Not for navigation.</p>
  <p class="coord"><a class="lnk" href="https://www.google.com/maps/@${s.lat},${s.lon},900m/data=!3m1!1e3">Satellite view ↗</a><a class="lnk" href="https://map.openseamap.org/?zoom=15&lat=${s.lat}&lon=${s.lon}&mlat=${s.lat}&mlon=${s.lon}">Nautical chart & depths ↗</a></p>
  <h4>Depth</h4>${gauge(s)}
+ ${acc(s)!="boat"?`<h4>Shore entry</h4><p>${esc(entry(s)||"Shore entry — check the entry point and surf before going in.")}</p>`:""}
  <h4>The dive</h4><p>${esc(s.d)}</p>
  <h4>How we'd dive it</h4><p>${esc(s.plan)}</p>
  <h4>Watch for</h4><div class="life">${s.life.map(k=>`<span>${icon(k)}${NAMES[k]}</span>`).join("")}</div>
@@ -1216,6 +1245,7 @@ addEventListener("hashchange",route);
 
 /* ---------- filters ---------- */
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{F=b.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawMap();drawList()});
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{A=b.dataset.a;document.querySelectorAll("[data-a]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawMap();drawList()});
 document.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{C=b.dataset.c;document.querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",x===b));drawMap();drawList()});
 
 /* ---------- buoys ---------- */
