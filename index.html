@@ -201,6 +201,9 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 .stars button{border:0;background:none;font-size:28px;min-width:44px;min-height:44px;color:light-dark(#c9d6d8,#2e4b54)}.stars button.on{color:var(--coral)}
 .log textarea{width:100%;min-height:80px;font:16px Barlow,sans-serif;border-radius:10px;border:1px solid var(--line);padding:10px;background:var(--bg);color:var(--ink)}
 .today{font-weight:600}
+.cu{border-radius:12px;overflow:hidden;border:1px solid var(--line)}.cu svg{display:block;width:100%;height:auto}.cu text{font-family:"Barlow Condensed",Barlow,sans-serif}.cuh{stroke:var(--water)}
+.gg{margin:4px 0}.ggt{position:relative;height:16px;border-radius:8px;background:light-dark(#dbeaec,#16343d)}.ggt i{position:absolute;top:0;bottom:0;border-radius:8px}.ggt .you{background:light-dark(#a8e0e6,#1f5e6b)}.ggt .site{top:4px;bottom:4px;border-radius:4px}
+.ggl{position:relative;height:18px;font-size:13px;color:var(--mute)}.ggl span{position:absolute;transform:translateX(-50%)}.ggl span:first-child{transform:none}.ggl span:last-child{transform:none}
 </style>
 <div class="sheet" id="sheet" aria-hidden="true">
  <div class="pane" role="dialog" aria-modal="true" aria-labelledby="dt" id="pane">
@@ -1133,6 +1136,28 @@ const logged=id=>LOG[id]&&LOG[id].done;
 /* ---------- detail ---------- */
 const sheet=document.getElementById("sheet"),det=document.getElementById("det"),pic=document.getElementById("pic");let cur=null,last=null;
 function go(id){location.hash="site-"+id}
+
+/* ---------- site close-up chart & depth gauge ---------- */
+function closeup(s){
+ const u=1852/111320*SC,w=Math.max(u*3,60),h=w*.66,[cx,cy]=s.base,x0=cx-w/2,y0=cy-h/2,k=w/100;
+ const land=LAND.map(d=>`<path d="${d}"/>`).join("")+CAYS.map(c=>{const q=P(c[1],c[2]);return `<ellipse cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" rx="${c[3]}" ry="${c[4]}" transform="rotate(${c[5]} ${q[0].toFixed(1)} ${q[1].toFixed(1)})"/>`}).join("");
+ const nm=[.25,.5,1,2,5].find(n=>n*u>w*.18)||5,bl=nm*u;
+ const near=S.filter(o=>o!==s&&o.base[0]>x0+3*k&&o.base[0]<x0+w-12*k&&o.base[1]>y0+3*k&&o.base[1]<y0+h-3*k&&!(o.base[1]>y0+h-12*k&&o.base[0]<x0+bl+10*k));
+ return `<svg viewBox="${x0.toFixed(1)} ${y0.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}" role="img" aria-label="Close-up chart around ${esc(s.n)}">
+ <rect x="${x0}" y="${y0}" width="${w}" height="${h}" style="fill:var(--water)"/>
+ <g style="fill:var(--shoal);stroke:var(--shoal)" stroke-width="${(3*k).toFixed(2)}" stroke-linejoin="round">${land}</g>
+ <g style="fill:var(--land);stroke:var(--landk)" stroke-width="${(.25*k).toFixed(2)}">${land}</g>
+ <circle cx="${cx}" cy="${cy}" r="${(9*k).toFixed(2)}" style="fill:${col(s.cur)}" opacity=".16"/>
+ <circle cx="${cx}" cy="${cy}" r="${(9*k).toFixed(2)}" fill="none" style="stroke:${col(s.cur)}" stroke-width="${(.4*k).toFixed(2)}" stroke-dasharray="${k} ${k}"/>
+ ${near.map(o=>`<g opacity=".8"><circle cx="${o.base[0]}" cy="${o.base[1]}" r="${(2.6*k).toFixed(2)}" style="fill:${col(o.cur)}" stroke="#fff" stroke-width="${(.4*k).toFixed(2)}"/><text x="${o.base[0]}" y="${(o.base[1]+k).toFixed(2)}" text-anchor="middle" font-size="${(2.6*k).toFixed(2)}" font-weight="700" fill="#fff">${o.rk}</text><text x="${(o.base[0]+3.6*k).toFixed(2)}" y="${(o.base[1]+k).toFixed(2)}" font-size="${(2.6*k).toFixed(2)}" style="fill:var(--ink)" paint-order="stroke" stroke-width="${(.8*k).toFixed(2)}" stroke-linejoin="round" class="cuh">${esc(o.n)}</text></g>`).join("")}
+ <circle cx="${cx}" cy="${cy}" r="${(4*k).toFixed(2)}" style="fill:${col(s.cur)}" stroke="#fff" stroke-width="${(.7*k).toFixed(2)}"/>
+ <text x="${cx}" y="${(cy+1.5*k).toFixed(2)}" text-anchor="middle" font-size="${(4.2*k).toFixed(2)}" font-weight="700" fill="#fff">${s.rk}</text>
+ <g transform="translate(${(x0+4*k).toFixed(2)} ${(y0+h-5*k).toFixed(2)})" style="color:var(--ink)"><path d="M0 0H${bl.toFixed(2)}" stroke="currentColor" stroke-width="${(.5*k).toFixed(2)}"/><text x="0" y="${(-1.5*k).toFixed(2)}" font-size="${(3*k).toFixed(2)}" fill="currentColor">${nm} nm</text></g>
+ <g transform="translate(${(x0+w-6*k).toFixed(2)} ${(y0+8*k).toFixed(2)})"><path d="M0 ${-5*k}L${1.6*k} 0 0 ${1.6*k} ${-1.6*k} 0Z" style="fill:var(--coral)"/><text y="${-6*k}" text-anchor="middle" font-size="${(3*k).toFixed(2)}" font-weight="700" style="fill:var(--ink)">N</text></g></svg>`}
+function gauge(s){const M=35,X=v=>(v/M*100).toFixed(1);
+ return `<div class="gg" aria-label="Depth ${s.dmin} to ${s.dmax} metres compared with your 8 to 30 metre range"><div class="ggt"><i class="you" style="left:${X(8)}%;width:${X(22)}%"></i><i class="site" style="left:${X(s.dmin)}%;width:${X(Math.min(M,s.dmax)-s.dmin)}%;background:${col(s.cur)}"></i></div>
+ <div class="ggl"><span>0 m</span><span style="left:${X(8)}%">8</span><span style="left:${X(30)}%">30</span><span style="right:0">35 m</span></div>
+ <p class="meta">Coloured bar: this site (${s.dmin}–${s.dmax} m). Light band: your 8–30 m comfort range.${s.dmax>30?" This site goes deeper than 30 m.":""}</p></div>`}
 function open(id){
  const own=ISLANDS.find(x=>x.ready&&x.sites.some(y=>y.id==id));if(own&&own!==I)setIsland(own.id);
  const s=S.find(x=>x.id==id);if(!s)return close();cur=s;
@@ -1152,6 +1177,10 @@ function open(id){
  </div>
  ${expo(s)?`<div class="warn r"><h3>Exposed in today's conditions</h3>You set “${({N:"North swell",E:"Strong east trades",S:"South swell",W:"West swell"})[C]}”. This site faces that sea — pick a sheltered site instead.</div>`:""}
  <div class="warn ${wcls}"><h3>${wh}</h3>${esc(s.warn)}</div>
+ <h4>Close-up chart</h4><div class="cu">${closeup(s)}</div>
+ <p class="meta">Simplified outline — the dashed ring marks the general dive area, not the exact mooring. Not for navigation.</p>
+ <p class="coord"><a class="lnk" href="https://www.google.com/maps/@${s.lat},${s.lon},900m/data=!3m1!1e3">Satellite view ↗</a><a class="lnk" href="https://map.openseamap.org/?zoom=15&lat=${s.lat}&lon=${s.lon}&mlat=${s.lat}&mlon=${s.lon}">Nautical chart & depths ↗</a></p>
+ <h4>Depth</h4>${gauge(s)}
  <h4>The dive</h4><p>${esc(s.d)}</p>
  <h4>How we'd dive it</h4><p>${esc(s.plan)}</p>
  <h4>Watch for</h4><div class="life">${s.life.map(k=>`<span>${icon(k)}${NAMES[k]}</span>`).join("")}</div>
