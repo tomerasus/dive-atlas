@@ -66,6 +66,41 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.grp b{font-weight:600;font-size:14px;color:#a9d3d9;margin-right:4px}
 .chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#eaf7f8;font-size:15px}
 .chip[aria-pressed=true]{background:#eaf7f8;color:var(--deep2);border-color:#eaf7f8;font-weight:600}
+/* v14 header */
+.hero{background:radial-gradient(120% 80% at 85% 0%,#137089 0%,transparent 60%),linear-gradient(180deg,#0b4f63 0%,#083c4c 100%);padding-top:max(14px,env(safe-area-inset-top))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:clamp(14px,3vw,26px)}
+.isl summary{min-height:42px;padding:4px 14px 4px 12px;gap:9px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);font-size:16px;backdrop-filter:blur(6px)}
+.ilab{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#a9d3d9;font-weight:600}
+.tip{order:0;gap:6px;min-height:40px;padding:0 15px;font-size:15px;box-shadow:0 4px 14px rgba(255,90,60,.35);transition:transform .15s}.tip:hover{transform:translateY(-1px)}
+.ttl h1{display:flex;align-items:center;gap:12px;font-size:clamp(34px,6.2vw,60px);letter-spacing:.005em}
+.flag{flex:none;width:clamp(30px,4.5vw,44px);height:auto;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.25);transform:rotate(-6deg)}
+.hero .isub{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-top:6px;font-size:clamp(21px,2.6vw,26px)}
+.istat{font:500 15px Barlow,sans-serif;color:#c4e3e7;letter-spacing:.01em}
+.hero #iblurb{font-size:16px;line-height:1.5;max-width:64ch;color:#bcdde2}
+@media (max-width:700px){.hero #iblurb{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}.hero #iblurb.full{display:block}}
+.srch{display:flex;align-items:center;gap:0;margin:16px 0 0;max-width:620px;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:4px 4px 4px 14px;color:#0b2730}
+.srch .mg{display:grid;place-items:center;color:#5b7780}
+.srch input{flex:1;min-height:46px;border:0;background:none;color:#0b2730;padding:0 10px;font-size:16px;border-radius:0}.srch input:focus{outline:none}.srch:focus-within{box-shadow:0 0 0 3px #ff5a3c,0 10px 30px rgba(0,0,0,.22)}
+.srch input::placeholder{color:#7d949a}
+.srch>button{flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:12px;background:#fff4cc;color:#b88600;font-size:22px;line-height:1}
+.qr{top:calc(100% + 8px)}
+.ctr{display:block;margin:14px 0 14px}
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px;scroll-snap-type:x proximity}.quick::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.07);color:#eaf7f8;font-size:15px;font-weight:500;white-space:nowrap;transition:background .15s,color .15s}
+.chip:hover{background:rgba(255,255,255,.14)}.chip[aria-pressed=true]{background:#eaf7f8;color:#083c4c;border-color:#eaf7f8;font-weight:600}
+.cd{width:9px;height:9px;border-radius:50%;display:inline-block}
+.fbtn[aria-expanded=true]{background:rgba(255,255,255,.2)}.fn{min-width:20px;height:20px;border-radius:10px;background:#ff5a3c;color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center;padding:0 5px}
+.more{display:none;gap:12px;margin-top:10px;padding:14px;border-radius:14px;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.1)}.more.on{display:grid}
+.more .grp{gap:6px}.more .grp b{flex:0 0 100%;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#8fc4cc;margin:0 0 2px}
+@media (min-width:900px){.fbtn{display:none}.more{display:flex!important;flex-wrap:wrap;gap:14px 28px;background:none;border:0;padding:6px 0 0}.more .grp b{flex:none;margin-right:4px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;max-width:1240px;margin:10px auto 0;padding:0 max(5vw,16px);font-size:14px;color:var(--mute)}
+.legend .dot{width:12px;height:12px;border:2px solid var(--bg);box-shadow:0 0 0 1px var(--line)}.legend .dot.sq{background:var(--mute);border-radius:3px}.legend .dot.an{width:auto;height:auto;border:0;box-shadow:none;font-style:normal;font-size:13px}
+.hg{display:grid;gap:14px 40px;align-items:end}@media (min-width:900px){.hg{grid-template-columns:minmax(0,1fr) 320px}}
+.pick{display:grid;grid-template-columns:auto 1fr auto;gap:2px 12px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));color:#fff;backdrop-filter:blur(8px);transition:transform .15s}
+.pick:hover{transform:translateY(-2px)}.pick:empty{display:none}
+.pick .pr{grid-row:span 2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--calm);border:3px solid #fff;font:700 21px "Barlow Condensed",sans-serif}
+.pick small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffd27a;font-weight:600}.pick b{font:700 22px/1.1 "Barlow Condensed",sans-serif}.pick em{grid-column:2;font-style:normal;font-size:14px;color:#c4e3e7}.pick .go{grid-row:1/span 3;grid-column:3;font-size:22px;opacity:.8}
+@media (min-width:900px){.pick{grid-template-columns:auto 1fr;padding:18px}.pick .go{display:none}.pick b{font-size:26px}}
 .mapbox{position:relative;border-radius:14px 14px 0 0;overflow:hidden;background:var(--water);box-shadow:0 -1px 0 rgba(255,255,255,.12)}
 .mapscroll{overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 #map{display:block;width:100%;height:auto;margin:0 auto;touch-action:pan-x pan-y}#map.far .lb{display:none}.zoom button:disabled{opacity:.45}
@@ -79,43 +114,44 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 </style>
 <header class="band hero">
  <div class="wrap">
-  <div class="top">
-   <div>
-    <div class="brand"><a class="tip" href="#support">♥ Support</a><details class="isl" id="isl"><summary><span class="hb" aria-hidden="true"></span>Islands · <b id="iname2">St. John</b></summary><nav id="inav" aria-label="Choose island"></nav></details></div>
-    <h1>Tomer's Buddy Atlas</h1>
-    <p class="isub"><span id="iname">St. John</span> · dive sites</p>
-    <p id="iblurb"></p>
-    <div class="srch"><input id="q" type="search" placeholder="Search all islands — site, creature, wreck…" autocomplete="off" aria-label="Search all dive sites" aria-controls="qr"><button id="favall" type="button">★ My favourites</button><div id="qr" class="qr" hidden></div></div>
-   </div>
-   <div class="legend" aria-label="Map legend">
-    <span><i class="dot" style="background:var(--calm)"></i>Calm / light current</span>
-    <span><i class="dot" style="background:var(--amber)"></i>Current possible</span>
-    <span><i class="dot" style="background:var(--red)"></i>Strong current</span>
-    <span><i class="dot" style="background:#fff;border-radius:3px"></i>Square = shore entry</span>
-   </div>
+  <div class="topbar">
+   <details class="isl" id="isl"><summary><span class="hb" aria-hidden="true"></span><span class="ilab">Island</span><b id="iname2">St. John</b></summary><nav id="inav" aria-label="Choose island"></nav></details>
+   <a class="tip" href="#support"><span aria-hidden="true">♥</span> Support</a>
   </div>
+  <div class="hg"><div class="hl">
+  <div class="ttl">
+   <h1><svg class="flag" viewBox="0 0 30 22" aria-hidden="true"><rect width="30" height="22" rx="3" fill="#e8322a"/><path d="M0 0L30 22" stroke="#fff" stroke-width="5"/></svg><span>Tomer's Buddy Atlas</span></h1>
+   <p class="isub"><span id="iname">St. John</span><span class="istat" id="istat"></span></p>
+   <p id="iblurb"></p>
+  </div>
+  <div class="srch"><span class="mg" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><input id="q" type="search" placeholder="Search sites, creatures, wrecks…" autocomplete="off" aria-label="Search all dive sites" aria-controls="qr"><button id="favall" type="button" aria-label="My favourites" title="My favourites">★</button><div id="qr" class="qr" hidden></div></div>
+  </div><button class="pick" id="pick" type="button"></button></div>
   <div class="ctr">
-   <div class="grp" role="group" aria-label="Filter sites"><b>Show</b>
+   <div class="quick" role="group" aria-label="Filter sites">
     <button class="chip" data-f="all" aria-pressed="true" id="fall">All</button>
-    <button class="chip" data-f="calm" aria-pressed="false">Calm only</button>
-    <button class="chip" data-f="cur" aria-pressed="false">Current sites</button>
+    <button class="chip" data-f="calm" aria-pressed="false"><i class="cd" style="background:var(--calm)"></i>Calm only</button>
+    <button class="chip" data-f="cur" aria-pressed="false"><i class="cd" style="background:var(--red)"></i>Current</button>
     <button class="chip" id="fvc" aria-pressed="false">★ Favourites</button>
+    <button class="chip" data-s="near" aria-pressed="false">📍 Nearest</button>
+    <button class="chip fbtn" id="fbtn" aria-expanded="false" aria-controls="more"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Filters<span class="fn" id="fn" hidden></span></button>
    </div>
-   <div class="grp" role="group" aria-label="Order"><b>Order</b>
-    <button class="chip" data-s="rank" aria-pressed="true">Best first</button>
-    <button class="chip" data-s="near" aria-pressed="false">📍 Nearest to me</button>
-   </div>
-   <div class="grp" role="group" aria-label="Access"><b>Access</b>
-    <button class="chip" data-a="all" aria-pressed="true">Boat & shore</button>
-    <button class="chip" data-a="boat" aria-pressed="false">Boat</button>
-    <button class="chip" data-a="shore" aria-pressed="false">Shore</button>
-   </div>
-   <div class="grp" role="group" aria-label="Today's sea conditions"><b>Sea today</b>
-    <button class="chip" data-c="none" aria-pressed="true">Settled</button>
-    <button class="chip" data-c="N" aria-pressed="false">North swell</button>
-    <button class="chip" data-c="E" aria-pressed="false">Strong east trades</button>
-    <button class="chip" data-c="S" aria-pressed="false">South swell</button>
-    <button class="chip" data-c="W" aria-pressed="false">West swell</button>
+   <div class="more" id="more">
+    <div class="grp" role="group" aria-label="Order"><b>Order</b>
+     <button class="chip" data-s="rank" aria-pressed="true">Best first</button>
+     <button class="chip" data-s="near" aria-pressed="false">Nearest to me</button>
+    </div>
+    <div class="grp" role="group" aria-label="Access"><b>Access</b>
+     <button class="chip" data-a="all" aria-pressed="true">Boat & shore</button>
+     <button class="chip" data-a="boat" aria-pressed="false">Boat</button>
+     <button class="chip" data-a="shore" aria-pressed="false">Shore</button>
+    </div>
+    <div class="grp" role="group" aria-label="Today's sea conditions"><b>Sea today</b>
+     <button class="chip" data-c="none" aria-pressed="true">☀ Settled</button>
+     <button class="chip" data-c="N" aria-pressed="false">↓ North swell</button>
+     <button class="chip" data-c="E" aria-pressed="false">← East trades</button>
+     <button class="chip" data-c="S" aria-pressed="false">↑ South swell</button>
+     <button class="chip" data-c="W" aria-pressed="false">→ West swell</button>
+    </div>
    </div>
   </div>
   <div class="mapbox">
@@ -124,6 +160,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
   </div>
  </div>
 </header>
+<div class="legend" aria-label="Map legend"><span><i class="dot" style="background:var(--calm)"></i>Calm</span><span><i class="dot" style="background:var(--amber)"></i>Current possible</span><span><i class="dot" style="background:var(--red)"></i>Strong current</span><span><i class="dot sq"></i>Shore entry</span><span><i class="dot an">⚓</i>Anchorage</span></div>
 <p class="offl" id="offl" aria-live="polite"></p>
 <p class="hint">Chart drawn from open coastline data and simplified — small cays are approximate. Not for navigation; site pins mark the general dive area, not the exact mooring. Where the outline is rough, or pins crowd together, they sit just offshore with a thin leader line — the briefing gives the real position. Use + / − to zoom, ⤢ for the whole map; drag to pan when zoomed in. Names hide when zoomed far out — tap a number.</p>
 
@@ -1487,6 +1524,8 @@ function drawList(){
  const ss=SORT=="near"&&ME?[...S].sort((a,b)=>nm(ME,a)-nm(ME,b)):S;
  const boat=ss.filter(s=>A=="boat"?acc(s)!="shore":acc(s)=="boat"),shore=ss.filter(s=>acc(s)!="boat");
  const sec=(t,sub,arr)=>arr.length?`<div class="lsec"><h3 class="lh">${t} <span>${arr.length}</span></h3><p class="meta">${sub}</p><div class="list">${arr.map(card).join("")}</div></div>`:"";
+ {const pk=document.getElementById("pick"),best=S.find(x=>show(x)&&!expo(x)&&x.cur<=1)||S.find(x=>show(x)&&!expo(x));if(pk){pk.dataset.id=best?best.id:"";pk.innerHTML=best?`<span class="pr" style="background:${col(best.cur)}">${best.rk}</span><small>${C!="none"?"Top pick for today's sea":"Top calm pick"}</small><b>${esc(best.n)}</b><em>${esc(best.type)} · ${best.dmin}–${best.dmax} m${acc(best)!="boat"?" · shore":""}</em><span class="go" aria-hidden="true">›</span>`:"";pk.setAttribute("aria-label",best?"Open top pick: "+best.n:"")}}
+ {const st=document.getElementById("istat");if(st){const c=S.filter(x=>x.cur<=1).length,sh=S.filter(x=>acc(x)!="boat").length;st.textContent=`${S.length} sites · ${c} calm${sh?` · ${sh} shore`:""}`}}
  list.innerHTML=(A!="shore"?sec("Boat dives",A=="boat"?"Everything you can dive from the boat, including sites that also have a shore entry.":"Boat-only sites — numbers are the overall ranking.",boat):"")+(A!="boat"?sec("Shore dives","Walk-in entries — many can also be done from the boat.",shore):"")||`<p class="meta">No ${A} dives on this island.</p>`;
 }
 list.addEventListener("click",e=>{const b=e.target.closest(".card");if(b)go(b.dataset.id)});
@@ -1606,6 +1645,12 @@ function nearMe(){
   e=>{wid!=null&&navigator.geolocation.clearWatch(wid);wid=null;if(SORT=="near"&&!ME){SORT="rank";updSort()}toast(e.code==1?"Location is blocked — allow it for this site in your browser settings, then tap ◎ again.":"Couldn't get a GPS fix — try again with a clear view of the sky.")},
   {enableHighAccuracy:true,maximumAge:30000,timeout:25000})}
 document.getElementById("zme").onclick=nearMe;
+document.getElementById("pick").onclick=e=>{const id=e.currentTarget.dataset.id;if(id)go(id)};
+const fb=document.getElementById("fbtn"),mo=document.getElementById("more");
+fb.onclick=()=>{const o=!mo.classList.contains("on");mo.classList.toggle("on",o);fb.setAttribute("aria-expanded",o)};
+function fcount(){const n=(SORT!="rank")+(A!="all")+(C!="none"),el=document.getElementById("fn");el.hidden=!n;el.textContent=n}
+document.querySelector(".ctr").addEventListener("click",()=>setTimeout(fcount));
+document.getElementById("iblurb").addEventListener("click",e=>e.currentTarget.classList.toggle("full"));
 /* search */
 const qi=document.getElementById("q"),qr=document.getElementById("qr");
 const ALL=()=>ISLANDS.filter(i=>i.ready).flatMap(i=>i.sites.map((s,k)=>({s,i,k})));
