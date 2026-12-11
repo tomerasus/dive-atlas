@@ -1,6 +1,6 @@
 // Offline cache for St. John Dive Atlas
-const V = "dive-atlas-v34";
-const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png", "./apple-touch-icon.png"];
+const V = "dive-atlas-v35";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192-tba.png", "./icon-512-tba.png", "./icon-maskable-512-tba.png", "./apple-touch-icon-tba.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
