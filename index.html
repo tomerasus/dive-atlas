@@ -1528,9 +1528,18 @@ const POS={"carval":[18.3642,-64.79576,"c","Carval Rock",null],"eagle":[18.30564
 ISLANDS.forEach(isl=>isl.sites.forEach(x=>{const q=POS[x.id];if(q){x.lat=q[0];x.lon=q[1];if(q[4])x.m=q[4];else delete x.m;x.pos=q[2];x.via=q[3];if(q[2]=="c"&&!/-v\.fixed$/.test(x.n))x.n+=" -v.fixed"}else x.pos="u"}));
 const MYKEY="tba-myfix";let MYFIX={};try{MYFIX=JSON.parse(localStorage.getItem(MYKEY)||"{}")||{}}catch(e){MYFIX={}}
 const saveMy=()=>{try{localStorage.setItem(MYKEY,JSON.stringify(MYFIX))}catch(e){}};
+const FIXMAIL="tomerasus@gmail.com";
+const mailFix=s=>{const f=MYFIX[s.id];if(!f)return;const isl=(ISLANDS.find(i=>i.sites.includes(s))||{}).name||"";const o=s.orig||{};
+ const dm=(v,p,n)=>{const a=Math.abs(v),d=Math.floor(a);return d+"°"+((a-d)*60).toFixed(3)+"'"+(v>=0?p:n)};
+ const nm0=(o.n||s.n).replace(/ -v\.fixed$/,"");
+ const body=["Dive-site GPS fix from Tomer's Buddy Atlas","","Site: "+nm0+(isl?" ("+isl+")":""),"Site ID: "+s.id,
+  "Position: "+f[0]+", "+f[1],"           "+dm(f[0],"N","S")+" "+dm(f[1],"E","W"),"GPS accuracy: ±"+f[2]+" m","Logged: "+f[3],
+  o.lat!=null?"Atlas position before: "+o.lat+", "+o.lon+" ("+({c:"precise",r:"from landmark",u:"unverified"}[o.pos]||o.pos)+")":"",
+  "","Map: https://www.google.com/maps/search/?api=1&query="+f[0]+","+f[1],"","ATLAS-FIX|"+s.id+"|"+f[0]+"|"+f[1]+"|"+f[2]+"|"+f[3]].filter(x=>x!=="").join("\n");
+ const a=document.createElement("a");a.href="mailto:"+FIXMAIL+"?subject="+encodeURIComponent("Dive site fix: "+nm0+(isl?" — "+isl:""))+"&body="+encodeURIComponent(body);document.body.appendChild(a);a.click();a.remove()};
 const applyMy=()=>ISLANDS.forEach(isl=>isl.sites.forEach(x=>{const f=MYFIX[x.id];if(f){if(!x.orig)x.orig={lat:x.lat,lon:x.lon,m:x.m,pos:x.pos,via:x.via,n:x.n};x.lat=f[0];x.lon=f[1];delete x.m;x.pos="me";x.fix=f;if(!/-v\.fixed$/.test(x.n))x.n+=" -v.fixed"}else if(x.orig){const o=x.orig;x.lat=o.lat;x.lon=o.lon;x.pos=o.pos;x.via=o.via;x.n=o.n;if(o.m)x.m=o.m;else delete x.m;delete x.orig;delete x.fix}}));
 applyMy();
-const posNote=s=>{const v=esc(s.via||"");const src=/GPS|OSM|\(/.test(s.via||"")?v:`OpenStreetMap: “${v}”`;return s.pos=="me"?`<p class="pst ok">✓ Your own GPS fix — logged ${esc(s.fix[3])}, accurate to ±${s.fix[2]} m. <button class="undo" data-myfix="undo">Undo</button></p>`:s.pos=="c"?`<p class="pst ok">✓ Precise position — ${src}.</p>`:s.pos=="r"?`<p class="pst mid">◐ Placed from a charted landmark — ${src}. Good to within a few hundred metres; look for the mooring.</p>`:`<p class="pst bad">⚠ Unverified position — no chart or published GPS could confirm it, so it is left out of GPX files. Don't navigate by this pin.</p>`};
+const posNote=s=>{const v=esc(s.via||"");const src=/GPS|OSM|\(/.test(s.via||"")?v:`OpenStreetMap: “${v}”`;return s.pos=="me"?`<p class="pst ok">✓ Your own GPS fix — logged ${esc(s.fix[3])}, accurate to ±${s.fix[2]} m. <button class="undo" data-myfix="mail">✉ Email it</button> <button class="undo" data-myfix="undo">Undo</button></p>`:s.pos=="c"?`<p class="pst ok">✓ Precise position — ${src}.</p>`:s.pos=="r"?`<p class="pst mid">◐ Placed from a charted landmark — ${src}. Good to within a few hundred metres; look for the mooring.</p>`:`<p class="pst bad">⚠ Unverified position — no chart or published GPS could confirm it, so it is left out of GPX files. Don't navigate by this pin.</p>`};
 
 const acc=s=>(ACC[s.id]||["boat"])[0],entry=s=>(ACC[s.id]||[,""])[1];
 const accTag=s=>acc(s)=="shore"?`<span class="tag sh">◼ Shore dive</span>`:acc(s)=="both"?`<span class="tag sh">◼ Shore or boat</span>`:`<span class="tag bt">Boat dive</span>`;
@@ -1796,6 +1805,7 @@ async function sendGpx(name,xml){const fn=name.replace(/[^A-Za-z0-9 _-]+/g,"").t
  toast("⬇ "+fn+" saved — tap it in your downloads and choose Navionics (or another boat app).")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-myfix]");if(!b||!cur)return;const id=cur.id;
  const refresh=()=>{applyMy();try{drawList();drawMap()}catch(_){};open(id)};
+ if(b.dataset.myfix=="mail"){mailFix(cur);return}
  if(b.dataset.myfix=="undo"){delete MYFIX[id];saveMy();refresh();toast("Your fix was removed — back to the charted position.");return}
  if(!navigator.geolocation){toast("This browser can't share your location.");return}
  b.disabled=true;b.textContent="📡 Getting a GPS fix… hold still";
@@ -1803,7 +1813,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-myfix]");i
   const d=3440.1*2*Math.asin(Math.sqrt(Math.sin((c.latitude-ref.lat)*R/2)**2+Math.cos(ref.lat*R)*Math.cos(c.latitude*R)*Math.sin((c.longitude-ref.lon)*R/2)**2));
   if(acc>50&&!confirm("GPS accuracy is only ±"+acc+" m right now. Save it anyway?")){open(id);return}
   if(d>2&&!confirm("You are "+d.toFixed(1)+" nm from where "+(ref.n||s.n)+" is charted. Save your position as this site anyway?")){open(id);return}
-  MYFIX[id]=[+c.latitude.toFixed(5),+c.longitude.toFixed(5),acc,new Date().toISOString().slice(0,10)];saveMy();refresh();toast("✓ Saved — this site now uses your GPS fix (also in GPX).")},
+  MYFIX[id]=[+c.latitude.toFixed(5),+c.longitude.toFixed(5),acc,new Date().toISOString().slice(0,10)];saveMy();refresh();toast("✓ Saved — opening an email to "+FIXMAIL+"…");setTimeout(()=>mailFix(cur),400)},
   err=>{open(id);toast(err.code==1?"Location is blocked — allow it for this site in your browser settings, then try again.":"Couldn't get a GPS fix — try again with a clear view of the sky.")},
   {enableHighAccuracy:true,timeout:30000,maximumAge:0})});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-gpx]");if(!b)return;const k=b.dataset.gpx;
