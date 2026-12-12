@@ -117,6 +117,7 @@ button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-vi
 #sites{padding-top:clamp(30px,5vw,56px)}
 .zoom button{width:40px;height:40px;font-size:20px;background:rgba(255,255,255,.88)}
 .pst{margin:6px 0 8px;padding:8px 12px;border-radius:10px;font-size:15px}.pst.ok{background:#e3f6f1;color:#0b5a4c}.pst.mid{background:#fff6dc;color:#6b4e00}.myfix{display:block;width:100%;margin:4px 0 12px;padding:12px 14px;border-radius:12px;border:2px dashed #0b4f63;background:#eef7fa;color:#0b4f63;font-weight:700;font-size:16px;cursor:pointer}.pst .undo{margin-left:6px;padding:2px 10px;border-radius:8px;border:1px solid #0b5a4c;background:#fff;color:#0b5a4c;font-weight:600;font-size:14px;cursor:pointer}
+.hbig{font-size:28px;line-height:1.15;margin:0 0 4px;color:#0b4f63}.hsub{font-size:17px;margin:0 0 14px;color:#33505b}.hq{font-weight:700;font-size:17px;margin:14px 0 6px}.ynrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0}.ynrow span{font-size:16px}.yn{display:flex;gap:8px}.yn button{min-width:76px;padding:11px 0;border-radius:10px;border:2px solid #9bbac6;background:#fff;color:#0b4f63;font-size:16px;font-weight:700;cursor:pointer}.yn button[data-v=Yes][aria-pressed=true]{background:#1f7a4d;border-color:#1f7a4d;color:#fff}.yn button[data-v=No][aria-pressed=true]{background:#b3261e;border-color:#b3261e;color:#fff}
 .help{background:#f2f8fb;border:1px solid #cfe2ea;border-radius:12px;padding:14px;margin-top:18px}.help input,.help select,.help textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px 10px;border:1px solid #b9cfd8;border-radius:8px;background:#fff;margin:2px 0 8px}.help textarea{min-height:80px}.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.hcs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.hc{padding:7px 11px;border-radius:999px;border:1px solid #9bbac6;background:#fff;color:#0b4f63;font-size:14px;cursor:pointer}.hc[aria-pressed=true]{background:#0b4f63;color:#fff;border-color:#0b4f63}
 .pst.bad{background:#fde7e4;color:#8a1f12;font-weight:600}
 .mapbox{position:relative;border-radius:14px 14px 0 0;overflow:hidden;background:var(--water);box-shadow:0 -1px 0 rgba(255,255,255,.12)}
@@ -1717,7 +1718,7 @@ function open(id){
  pic.innerHTML=scene(s)+`<span class="cap">Illustration · ${esc(s.n)}</span>`;
  const lg=LOG[s.id]||{};
  const wcls=s.cur>=3?"r":s.cur==2?"a":"g",wh=s.cur>=3?"⚠ Strong current warning":s.cur==2?"⚠ Current warning":"Conditions";
- det.innerHTML=`<p class="sub">${esc(I.name)} · #${s.rk} of ${S.length} · ${esc(s.zone)}</p><h2 id="dt">${esc(s.n)}</h2><button class="fav" id="fav" aria-pressed="${isFav(s.id)}">${isFav(s.id)?"★ Favourite":"☆ Add to favourites"}</button><button class="fav" data-jump="facts" style="margin-left:6px">✎ Report facts</button><p class="sub">${esc(s.type)}${s.approx?" · depths approx.":""}</p>
+ det.innerHTML=`<p class="sub">${esc(I.name)} · #${s.rk} of ${S.length} · ${esc(s.zone)}</p><h2 id="dt">${esc(s.n)}</h2><button class="fav" id="fav" aria-pressed="${isFav(s.id)}">${isFav(s.id)?"★ Favourite":"☆ Add to favourites"}</button><button class="fav" data-jump="facts" style="margin-left:6px">✎ Help other divers</button><p class="sub">${esc(s.type)}${s.approx?" · depths approx.":""}</p>
  <div class="stats">
   <div><b>Depth</b><span class="num">${s.dmin}–${s.dmax} m</span><br><span class="meta num">${ft(s.dmin)}–${ft(s.dmax)} ft</span></div>
   <div><b>Current</b><span style="color:${col(s.cur)}">${["None","Light","Moderate","Strong"][s.cur]}</span></div>
@@ -1752,25 +1753,13 @@ function open(id){
   <div class="stars" role="group" aria-label="Our rating">${[1,2,3,4,5].map(i=>`<button data-s="${i}" class="${(lg.stars||0)>=i?"on":""}" aria-label="${i} star">★</button>`).join("")}</div>
   <label for="lgn" class="meta">Notes (date, depth, what we saw)</label><textarea id="lgn" placeholder="e.g. 12 Dec — 18 m, eagle ray at the north tip"></textarea>
   <p class="meta">Saved on this device only.</p></div>
- <div class="help" id="facts"><h4 style="margin-top:0">Report facts about this site</h4>
-  <p class="meta">Help the diving community — report only what you saw or measured on your dive. Every report is checked before it goes into the atlas for everyone.</p>
+ <div class="help" id="facts"><h3 class="hbig">Help other divers!</h3>
+  <p class="hsub">Report facts — only what you saw on this dive.</p>
   <label class="meta" for="f-date">Date of dive</label><input type="date" id="f-date" value="${new Date().toISOString().slice(0,10)}">
-  <div class="fgrid">
-   <div><label class="meta" for="f-moor">Mooring</label><select id="f-moor"><option value="">— not checked —</option><option>Present, in good condition</option><option>Present, damaged / worn</option><option>Missing</option><option>No mooring — anchored on sand</option><option>Dive / commercial mooring only</option></select></div>
-   <div><label class="meta" for="f-mdep">Depth at mooring (m)</label><input id="f-mdep" inputmode="decimal" placeholder="e.g. 9"></div>
-   <div><label class="meta" for="f-min">Shallowest reef (m)</label><input id="f-min" inputmode="decimal" placeholder="e.g. 5"></div>
-   <div><label class="meta" for="f-max">Deepest point dived (m)</label><input id="f-max" inputmode="decimal" placeholder="e.g. 24"></div>
-   <div><label class="meta" for="f-vis">Visibility (m)</label><input id="f-vis" inputmode="decimal" placeholder="e.g. 20"></div>
-   <div><label class="meta" for="f-temp">Water temp (°C)</label><input id="f-temp" inputmode="decimal" placeholder="e.g. 27"></div>
-   <div><label class="meta" for="f-cur">Current</label><select id="f-cur"><option value="">— not noted —</option><option>None</option><option>Light (easy to swim against)</option><option>Moderate (hard work against it)</option><option>Strong (could not swim against it)</option></select></div>
-   <div><label class="meta" for="f-dir">Current set toward</label><select id="f-dir"><option value="">—</option><option>N</option><option>NE</option><option>E</option><option>SE</option><option>S</option><option>SW</option><option>W</option><option>NW</option><option>Variable</option></select></div>
-  </div>
-  <p class="meta" style="margin:10px 0 4px">Seen on site (tick what applies)</p>
-  <div class="hcs">${[["closed","Closed / no-diving signs"],["fee","Park fee or permit required"],["nets","Fishing nets / traps / lines"],["traffic","Heavy boat or ferry traffic"],["damage","Fresh coral damage or bleaching"],["debris","Debris or rubbish"],["wreckchg","Wreck collapsed / changed"],["surge","Surge at the entry"]].map(([k,t])=>`<button type="button" class="hc" data-hc="${k}" aria-pressed="false">${t}</button>`).join("")}</div>
-  <label class="meta" for="f-name">Name used locally (if different)</label><input id="f-name" placeholder="e.g. what the dive shop calls it">
-  <label class="meta" for="f-obs">Other facts (what, where, at what depth)</label><textarea id="f-obs" placeholder="e.g. Mooring line frayed at 3 m. Swim-through at the north end, 14 m, now blocked by fallen rock."></textarea>
-  <button class="myfix" id="f-send" type="button">✉ Send report</button>
-  <p class="meta">Opens your mail app with the report ready to send to ${FIXMAIL}. Position wrong? Use “log my position” above when you're on the mooring.</p></div>`;
+  <p class="hq">Mooring possible?</p><div class="ynrow"><span>Big boat</span><div class="yn" role="group" aria-label="Big boat"><button type="button" data-yn="moorBoat" data-v="Yes">Yes</button><button type="button" data-yn="moorBoat" data-v="No">No</button></div></div><div class="ynrow"><span>Dinghy</span><div class="yn" role="group" aria-label="Dinghy"><button type="button" data-yn="moorDinghy" data-v="Yes">Yes</button><button type="button" data-yn="moorDinghy" data-v="No">No</button></div></div>
+  <p class="hq">Anchoring possible?</p><div class="ynrow"><span>Big boat</span><div class="yn" role="group" aria-label="Big boat"><button type="button" data-yn="anchBoat" data-v="Yes">Yes</button><button type="button" data-yn="anchBoat" data-v="No">No</button></div></div><div class="ynrow"><span>Dinghy</span><div class="yn" role="group" aria-label="Dinghy"><button type="button" data-yn="anchDinghy" data-v="Yes">Yes</button><button type="button" data-yn="anchDinghy" data-v="No">No</button></div></div>
+  <label class="meta" for="f-obs">Notes</label><textarea id="f-obs" placeholder="e.g. Two dinghy balls on the south side, big-boat ball missing. Sand patch at 8 m west of the rock."></textarea>
+  <button class="myfix" id="f-send" type="button">✉ Send report</button></div>`;
  document.getElementById("lgn").value=lg.notes||"";
  sheet.classList.add("on");sheet.setAttribute("aria-hidden","false");document.body.style.overflow="hidden";
  document.getElementById("pane").scrollTop=0;document.getElementById("bk").focus();
@@ -1824,17 +1813,14 @@ async function sendGpx(name,xml){const fn=name.replace(/[^A-Za-z0-9 _-]+/g,"").t
  const u=URL.createObjectURL(new Blob([xml],{type:"application/gpx+xml"})),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
  toast("⬇ "+fn+" saved — tap it in your downloads and choose Navionics (or another boat app).")}
 document.addEventListener("click",e=>{const j=e.target.closest("[data-jump]");if(j){const t=document.getElementById(j.dataset.jump);t&&t.scrollIntoView({behavior:"smooth",block:"start"});return}
- const c=e.target.closest("[data-hc]");if(c){c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")!="true");return}
+ const y=e.target.closest("[data-yn]");if(y){const on=y.getAttribute("aria-pressed")=="true";document.querySelectorAll('[data-yn="'+y.dataset.yn+'"]').forEach(x=>x.setAttribute("aria-pressed","false"));if(!on)y.setAttribute("aria-pressed","true");return}
  if(!e.target.closest("#f-send")||!cur)return;const s=cur,v=id=>(document.getElementById(id).value||"").trim();
- const num=id=>{const x=v(id).replace(",",".");return x&&!isNaN(+x)?+x:null};
- const bad=["f-mdep","f-min","f-max","f-vis","f-temp"].filter(id=>v(id)&&num(id)==null);if(bad.length){toast("Depths, visibility and temperature need plain numbers.");document.getElementById(bad[0]).focus();return}
- const mn=num("f-min"),mx=num("f-max");if(mn!=null&&mx!=null&&mn>mx){toast("Shallowest is deeper than deepest — check the numbers.");return}
- const tags=[...document.querySelectorAll("#facts .hc[aria-pressed=true]")].map(x=>x.textContent);
- const L=[["Mooring",v("f-moor")],["Depth at mooring",num("f-mdep")!=null?num("f-mdep")+" m":""],["Shallowest reef",mn!=null?mn+" m":""],["Deepest point dived",mx!=null?mx+" m":""],["Visibility",num("f-vis")!=null?num("f-vis")+" m":""],["Water temp",num("f-temp")!=null?num("f-temp")+" °C":""],["Current",v("f-cur")],["Current set toward",v("f-dir")],["Seen on site",tags.join("; ")],["Name used locally",v("f-name")],["Other facts",v("f-obs")]].filter(x=>x[1]);
- if(!L.length){toast("Fill in at least one fact first.");return}
+ const pick=k=>{const x=document.querySelector('[data-yn="'+k+'"][aria-pressed=true]');return x?x.dataset.v:""};
+ const L=[["Mooring — big boat",pick("moorBoat")],["Mooring — dinghy",pick("moorDinghy")],["Anchoring — big boat",pick("anchBoat")],["Anchoring — dinghy",pick("anchDinghy")],["Notes",v("f-obs")]].filter(x=>x[1]);
+ if(!L.length){toast("Tap Yes/No or write a note first.");return}
  const isl=(ISLANDS.find(i=>i.sites.includes(s))||{}).name||"",nm0=((s.orig&&s.orig.n)||s.n).replace(/ -v\.fixed$/,""),dt=v("f-date")||new Date().toISOString().slice(0,10);
- const body=["Site facts report from Tomer's Buddy Atlas","","Site: "+nm0+(isl?" ("+isl+")":""),"Site ID: "+s.id,"Date of dive: "+dt,"",...L.map(([k,x])=>k+": "+x),"","Atlas currently says: depth "+s.dmin+"–"+s.dmax+" m · current: "+["none","light","moderate","strong"][s.cur]+" · mooring: "+(s.moor||"?"),"","ATLAS-NOTE|"+s.id+"|"+dt+"|"+L.map(([k,x])=>k+"="+String(x).replace(/[|\n]/g," ")).join("|")].join("\n");
- const a=document.createElement("a");a.href="mailto:"+FIXMAIL+"?subject="+encodeURIComponent("Site facts: "+nm0+(isl?" — "+isl:"")+" ("+dt+")")+"&body="+encodeURIComponent(body);document.body.appendChild(a);a.click();a.remove();
+ const body=["Site report from Tomer's Buddy Atlas","","Site: "+nm0+(isl?" ("+isl+")":""),"Site ID: "+s.id,"Date of dive: "+dt,"",...L.map(([k,x])=>k+": "+x),"","ATLAS-NOTE|"+s.id+"|"+dt+"|"+L.map(([k,x])=>k+"="+String(x).replace(/[|\n]/g," ")).join("|")].join("\n");
+ const m=document.createElement("a");m.href="mailto:"+FIXMAIL+"?subject="+encodeURIComponent("Site report: "+nm0+(isl?" — "+isl:"")+" ("+dt+")")+"&body="+encodeURIComponent(body);document.body.appendChild(m);m.click();m.remove();
  toast("Thanks — your report is ready to send in your mail app.")});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-myfix]");if(!b||!cur)return;const id=cur.id;
  const refresh=()=>{applyMy();try{drawList();drawMap()}catch(_){};open(id)};
